@@ -236,7 +236,7 @@ the plan, and taking a task off the plan leaves the task as it is.
 
 1. Go to **Settings → Devices & Services → Add Integration → Home Tasks**
 2. Select **"Create a day plan"** and name it (e.g. *Today*)
-3. Optional: **Configure** on the plan's entry
+3. Optional: **Configure** on the plan's entry — or in the day plan card's editor, which offers the same settings
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
@@ -558,6 +558,8 @@ Each list — native or linked — can preset new tasks (card editor → *Defaul
 - **Reopen early** — a list-wide lead for recurring tasks ([Tasks](https://github.com/L3t4l3s/home-tasks#tasks))
 - **Reopen recurring tasks right away** — a ticked-off recurring task comes back half a minute later instead of waiting as done, its due date already on the next occurrence. The half minute is there to untick a tick by mistake, which puts the due date back. For every recurring task of the list, the waiting ones too; the reopen lead has nothing to do then and is hidden. Not on lists whose provider runs the recurrence itself (Todoist)
 - **Order in Home Assistant's to-do list** — native lists: how the list's `todo` entity is sorted ([Entities](https://github.com/L3t4l3s/home-tasks#entities))
+
+The settings that belong to the list itself — the order of its to-do entity, *Share images with other lists*, the fixed tags and both reopen settings — are also on **Configure** on the list's entry (**Settings → Devices & Services → Home Tasks**). Card editor and dialog read and write the same values.
 
 ### Styling
 

@@ -85,6 +85,19 @@ export class EditorBase extends HTMLElement {
     }
   }
 
+  // Settings of a list or plan may be changed elsewhere meanwhile - in its
+  // settings dialog in another tab. Coming back to this one reads them again.
+  connectedCallback() {
+    if (!this._onWindowFocus) {
+      this._onWindowFocus = () => { if (this._listsLoaded && this.isConnected) this._loadLists(); };
+    }
+    window.addEventListener("focus", this._onWindowFocus);
+  }
+
+  disconnectedCallback() {
+    if (this._onWindowFocus) window.removeEventListener("focus", this._onWindowFocus);
+  }
+
   async _loadLists() {
     try {
       const [nativeResult, externalResult, plansResult] = await Promise.all([
@@ -310,11 +323,7 @@ export class EditorBase extends HTMLElement {
       className: "new-entry-link", href: NEW_ENTRY_PATH, target: "_blank", rel: "noopener",
       textContent: `+ ${this._t("new_entry_link")}`,
     });
-    link.addEventListener("click", () => {
-      window.addEventListener("focus", () => {
-        if (this.isConnected) this._loadLists();
-      }, { once: true });
-    });
+    // Coming back to this tab reads lists and plans again (connectedCallback).
     return link;
   }
 

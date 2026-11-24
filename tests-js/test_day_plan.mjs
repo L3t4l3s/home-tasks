@@ -1339,6 +1339,12 @@ describe('editor of the day plan card', () => {
           if (refuse) throw { code: 'unauthorized', message: 'Unauthorized' };
           return { id: msg.plan, workdays: msg.workdays.length === 7 ? [] : msg.workdays };
         }
+        if (msg.type === 'home_tasks/set_plan_settings') {
+          wsCalls.push(msg);
+          if (refuse) throw { code: 'unauthorized', message: 'Unauthorized' };
+          const plan = planList.find((p) => p.id === msg.plan) || {};
+          return { id: msg.plan, carry_over: plan.carry_over, include_due: plan.include_due, ...msg };
+        }
         return {};
       },
     };
@@ -1613,10 +1619,11 @@ describe('editor of the day plan card', () => {
     window.dispatchEvent(new window.Event('focus'));
     await settle();
     assert.equal(loads.filter((t) => t === 'home_tasks/get_plans').length, before + 1);
-    // Once: coming back a second time reads nothing.
+    // Every time: a setting may have been changed in the dialog meanwhile.
     window.dispatchEvent(new window.Event('focus'));
     await settle();
-    assert.equal(loads.filter((t) => t === 'home_tasks/get_plans').length, before + 1);
+    assert.equal(loads.filter((t) => t === 'home_tasks/get_plans').length, before + 2);
+    editor.remove();
   });
 
   test('a chosen list that is not there stays in the choice, and shows', async () => {
@@ -1736,6 +1743,85 @@ describe('editor of the day plan card', () => {
     await settle();
     assert.match(editor.shadowRoot.querySelector('.plan-days-error').textContent, /Unauthorized/);
     same(activeDays(editor), ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+  });
+
+  test('carry-over and due tasks are settings of the plan itself', async () => {
+    const plans = [{ id: 'P1', name: 'Today', source_lists: [], workdays: [], carry_over: 'suggest', include_due: true }];
+    const { editor, fired, wsCalls } = await makeEditor(
+      { type: 'custom:home-tasks-day-plan-card', plan: 'P1', days: 3 }, plans);
+    const select = () => editor.shadowRoot.querySelector('.carry-over-select');
+    const dueSwitch = () => editor.shadowRoot.querySelector('.include-due-switch');
+    assert.equal(select().value, 'suggest');
+    assert.deepEqual([...select().options].map((o) => o.textContent),
+      ['Leave them', 'Offer to carry them over', 'Carry them over automatically']);
+    assert.equal(dueSwitch().checked, true);
+    const firedBefore = fired.length;
+
+    pick(editor, 'carry-over-select', 'auto');
+    await settle();
+    same(wsCalls.at(-1), {
+      type: 'home_tasks/set_plan_settings', plan: 'P1', carry_over: 'auto', include_due: true,
+    });
+    assert.equal(select().value, 'auto');
+
+    dueSwitch().checked = false;
+    dueSwitch().dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    same(wsCalls.at(-1), {
+      type: 'home_tasks/set_plan_settings', plan: 'P1', carry_over: 'auto', include_due: false,
+    });
+    assert.equal(dueSwitch().checked, false);
+    assert.equal(fired.length, firedBefore, 'not a setting of the card');
+  });
+
+  test('an earlier failed plan-setting write does not take a newer choice back', async () => {
+    const plans = [{ id: 'P1', name: 'Today', source_lists: [], workdays: [], carry_over: 'suggest', include_due: true }];
+    const pending = [];
+    const { editor } = await makeEditor(
+      { type: 'custom:home-tasks-day-plan-card', plan: 'P1', days: 3 }, plans);
+    const callWS = editor._hass.callWS;
+    editor._hass.callWS = (msg) => (msg.type === 'home_tasks/set_plan_settings'
+      ? new Promise((resolve, reject) => pending.push({
+        resolve: () => resolve({ id: msg.plan, carry_over: msg.carry_over, include_due: msg.include_due }), reject,
+      }))
+      : callWS(msg));
+    pick(editor, 'carry-over-select', 'auto');
+    const sw = editor.shadowRoot.querySelector('.include-due-switch');
+    sw.checked = false;
+    sw.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    pending[0].reject(new Error('Temporary failure'));
+    await settle();
+    pending[1].resolve();
+    await settle();
+    assert.equal(editor.shadowRoot.querySelector('.carry-over-select').value, 'auto');
+    assert.equal(editor.shadowRoot.querySelector('.include-due-switch').checked, false);
+    assert.equal(editor.shadowRoot.querySelector('.plan-settings-error'), null);
+  });
+
+  test('coming back to the tab reads the plans again', async () => {
+    const plans = [{ id: 'P1', name: 'Today', source_lists: [], workdays: [], carry_over: 'suggest', include_due: true }];
+    const { editor, loads, window } = await makeEditor(
+      { type: 'custom:home-tasks-day-plan-card', plan: 'P1', days: 3 }, plans);
+    window.document.body.appendChild(editor);
+    const before = loads.filter((t) => t === 'home_tasks/get_plans').length;
+    plans[0].carry_over = 'auto';                        // changed in the settings dialog
+    window.dispatchEvent(new window.Event('focus'));
+    await settle();
+    assert.equal(loads.filter((t) => t === 'home_tasks/get_plans').length, before + 1);
+    assert.equal(editor.shadowRoot.querySelector('.carry-over-select').value, 'auto');
+    editor.remove();
+  });
+
+  test('a refused plan setting is said and taken back', async () => {
+    const plans = [{ id: 'P1', name: 'Today', source_lists: [], workdays: [], carry_over: 'off', include_due: true }];
+    const { editor, refuseWrites } = await makeEditor(
+      { type: 'custom:home-tasks-day-plan-card', plan: 'P1', days: 3 }, plans);
+    refuseWrites();
+    pick(editor, 'carry-over-select', 'auto');
+    await settle();
+    assert.match(editor.shadowRoot.querySelector('.plan-settings-error').textContent, /Unauthorized/);
+    assert.equal(editor.shadowRoot.querySelector('.carry-over-select').value, 'off');
   });
 
   test('task features: every field of an open row has a switch and can be moved', async () => {

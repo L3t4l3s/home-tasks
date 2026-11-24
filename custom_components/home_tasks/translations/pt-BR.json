@@ -61,7 +61,31 @@
           "workdays": "Os dias que existem neste plano. Os outros dias são ignorados. Sem seleção, são todos os dias.",
           "include_due": "Uma tarefa que vence em um dia de folga aparece no dia útil anterior; tarefas atrasadas aparecem hoje."
         }
+      },
+      "list": {
+        "title": "Configurações da lista",
+        "description": "Configurações da lista {name}. Valem para todos os cartões que a mostram.",
+        "data": {
+          "todo_sort": "Ordem na lista de tarefas do Home Assistant",
+          "share_images": "Compartilhar imagens com outras listas",
+          "tag_catalog": "Tags fixas",
+          "recurrence_reopen_on_complete": "Reabrir tarefas recorrentes imediatamente",
+          "recurrence_reopen_lead": "Reabrir antes"
+        },
+        "data_description": {
+          "todo_sort": "Para a entidade de tarefas da lista (página de tarefas, celular, Assist). Os itens só podem ser movidos na ordem manual.",
+          "share_images": "Desligado mantém as imagens desta lista só para ela - o mesmo título de tarefa em outra lista recebe a sua própria imagem.",
+          "tag_catalog": "Sempre oferecidas ao marcar uma tarefa desta lista.",
+          "recurrence_reopen_on_complete": "Uma tarefa recorrente concluída volta na hora, com vencimento na próxima ocorrência.",
+          "recurrence_reopen_lead": "Assumido por uma tarefa quando a recorrência dela é ativada. Sem efeito quando as tarefas reabrem imediatamente."
+        }
       }
+    },
+    "error": {
+      "invalid_setting": "Não foi possível salvar as configurações: {error}"
+    },
+    "abort": {
+      "list_not_loaded": "A lista não está carregada. Ative-a ou recarregue a integração primeiro."
     }
   },
   "selector": {
@@ -81,6 +105,15 @@
         "off": "Deixar como estão",
         "suggest": "Oferecer para transferir",
         "auto": "Transferir automaticamente"
+      }
+    },
+    "list_todo_sort": {
+      "options": {
+        "manual": "Manual",
+        "due": "Vencimento",
+        "priority": "Prioridade",
+        "title": "Título (A-Z)",
+        "person": "Atribuído"
       }
     }
   }

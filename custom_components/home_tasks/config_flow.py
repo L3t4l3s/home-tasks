@@ -6,7 +6,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er, selector
 
-from .const import DOMAIN, MAX_LIST_NAME_LENGTH, MAX_LISTS
+from .const import DOMAIN, MAX_LIST_NAME_LENGTH, MAX_LISTS, TODO_SORT_MODES
 from .plan import (
     CARRY_OVER_MODES,
     CONF_CARRY_OVER,
@@ -31,13 +31,7 @@ class HomeTasksConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        return PlanOptionsFlow()
-
-    @classmethod
-    @callback
-    def async_supports_options_flow(cls, config_entry) -> bool:
-        """Only a plan has settings here; a list has them in the card."""
-        return is_plan(config_entry)
+        return PlanOptionsFlow() if is_plan(config_entry) else ListOptionsFlow()
 
     def _lists(self) -> list:
         """The entries that are lists - a plan is a view, not a list."""
@@ -234,3 +228,148 @@ class PlanOptionsFlow(config_entries.OptionsFlow):
             )),
         })
         return self.async_show_form(step_id="init", data_schema=schema)
+
+
+class ListOptionsFlow(config_entries.OptionsFlow):
+    """The settings of a list - those that belong to the list itself and hold
+    for every card showing it. They live in the list's store, not in the
+    entry's options, so the card editor and this dialog read and write the
+    same values. How a card shows the list, and what a new task gets, stay in
+    the card.
+    """
+
+    def _store(self):
+        return self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
+
+    async def async_step_init(self, user_input=None):
+        # A step of its own name: "init" is the day plan's dialog.
+        return await self.async_step_list()
+
+    async def async_step_list(self, user_input=None):
+        from .overlay_store import ExternalTaskOverlayStore  # noqa: WPS433
+        from .store import HomeTasksStore  # noqa: WPS433
+
+        store = self._store()
+        if not isinstance(store, (HomeTasksStore, ExternalTaskOverlayStore)):
+            # Not loaded (disabled, or failed to set up): nothing to read from.
+            return self.async_abort(reason="list_not_loaded")
+        native = isinstance(store, HomeTasksStore)
+        # Where the provider runs the recurrence (Todoist), nothing here reopens.
+        reopen = native or not _provider_owns_recurrence(self.hass, store.entity_id)
+        errors = {}
+        problem = ""
+
+        if user_input is not None:
+            try:
+                settings, defaults = _validated(native, reopen, user_input, store.get_defaults())
+            except ValueError as err:
+                errors["base"] = "invalid_setting"
+                problem = str(err)
+            else:
+                # Everything checked before anything is written, so a refusal
+                # leaves the list as it was.
+                await store.async_set_defaults(**defaults)
+                await store.async_set_settings(**settings)
+                _notify(store)
+                return self.async_create_entry(data=dict(self.config_entry.options))
+
+        settings = store.get_settings()
+        defaults = store.get_defaults()
+        lead = int(defaults.get("recurrence_reopen_lead") or 0)
+        shown = {
+            "todo_sort": settings.get("todo_sort", "manual"),
+            "share_images": settings["share_images"],
+            "tag_catalog": list(defaults.get("tag_catalog") or []),
+            "recurrence_reopen_on_complete": defaults["recurrence_reopen_on_complete"],
+            "recurrence_reopen_lead": {
+                "days": lead // 1440, "hours": lead % 1440 // 60, "minutes": lead % 60,
+            },
+        }
+        if user_input is not None:
+            # Refused: what was entered stays, to be corrected.
+            shown.update(user_input)
+            shown["tag_catalog"] = list(user_input.get("tag_catalog") or [])
+        fields = {}
+        if native:
+            fields[vol.Required("todo_sort", default=shown["todo_sort"])] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(TODO_SORT_MODES), translation_key="list_todo_sort",
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            )
+        fields[vol.Required("share_images", default=shown["share_images"])] = selector.BooleanSelector()
+        # Tags of the list's tasks are offered along, as in the card editor.
+        # A suggestion, not a default: a choice emptied by the user may be
+        # left out of the answer, and a default would bring the tags back.
+        known = sorted(
+            {tag for task in _tasks_of(store) for tag in task.get("tags") or []}
+            | set(defaults.get("tag_catalog") or []) | set(shown["tag_catalog"])
+        )
+        fields[vol.Optional(
+            "tag_catalog", description={"suggested_value": shown["tag_catalog"]},
+        )] = selector.SelectSelector(
+            selector.SelectSelectorConfig(options=known, multiple=True, custom_value=True)
+        )
+        if reopen:
+            fields[vol.Required(
+                "recurrence_reopen_on_complete", default=bool(shown["recurrence_reopen_on_complete"]),
+            )] = selector.BooleanSelector()
+        # As in the card: the lead has nothing to do while tasks reopen right
+        # away, so it only shows without that.
+        if native and not (reopen and shown["recurrence_reopen_on_complete"]):
+            fields[vol.Required("recurrence_reopen_lead", default=shown["recurrence_reopen_lead"])] = (
+                selector.DurationSelector(selector.DurationSelectorConfig(enable_day=True))
+            )
+        return self.async_show_form(
+            step_id="list",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders={
+                "name": self.config_entry.data.get("name", self.config_entry.title),
+                "error": problem,
+            },
+        )
+
+
+def _validated(native: bool, reopen: bool, user_input: dict, current: dict) -> tuple[dict, dict]:
+    """The settings and defaults to write, every one checked - or ValueError."""
+    from .store import validate_recurrence_reopen_lead, validate_tag_catalog  # noqa: WPS433
+
+    settings = {"share_images": bool(user_input.get("share_images", True))}
+    if native and "todo_sort" in user_input:
+        if user_input["todo_sort"] not in TODO_SORT_MODES:
+            raise ValueError(f"todo_sort must be one of {', '.join(TODO_SORT_MODES)}")
+        settings["todo_sort"] = user_input["todo_sort"]
+    # Left out means emptied: there is no default to fall back on.
+    defaults = {"tag_catalog": validate_tag_catalog(list(user_input.get("tag_catalog") or []))}
+    if reopen and "recurrence_reopen_on_complete" in user_input:
+        defaults["recurrence_reopen_on_complete"] = bool(user_input["recurrence_reopen_on_complete"])
+    if native and "recurrence_reopen_lead" in user_input:
+        lead = user_input["recurrence_reopen_lead"] or {}
+        minutes = int(
+            lead.get("days", 0) * 1440 + lead.get("hours", 0) * 60
+            + lead.get("minutes", 0) + lead.get("seconds", 0) // 60
+        )
+        defaults["recurrence_reopen_lead"] = validate_recurrence_reopen_lead(minutes) or 0
+    return settings, defaults
+
+
+def _notify(store) -> None:
+    """Tell the list's entities that its settings changed. The store skips
+    that for settings no entity shows; after the dialog the sensors update
+    anyway, so whatever follows the list hears of the change."""
+    for listener in list(getattr(store, "_listeners", [])):
+        listener()
+
+
+def _provider_owns_recurrence(hass, entity_id) -> bool:
+    from . import _external_owns_recurrence  # noqa: WPS433
+
+    return _external_owns_recurrence(hass, entity_id)
+
+
+def _tasks_of(store) -> list:
+    """The tasks a store knows - a linked list's overlays carry their tags."""
+    if hasattr(store, "get_all_overlays"):
+        return [o for o in store.get_all_overlays().values() if isinstance(o, dict)]
+    return list(store.tasks)

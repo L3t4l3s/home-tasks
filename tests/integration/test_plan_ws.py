@@ -413,6 +413,35 @@ async def test_set_plan_workdays_is_for_administrators(
     assert reply["success"] is False and reply["error"]["code"] == "unauthorized"
 
 
+async def test_set_plan_settings_carry_over_and_due(hass: HomeAssistant, plan, ws) -> None:
+    """The rest of the plan's settings dialog, offered in the card editor."""
+    (info,) = (await ws("get_plans"))["plans"]
+    assert (info["carry_over"], info["include_due"]) == ("suggest", True)
+
+    info = await ws("set_plan_settings", plan=plan.entry_id, carry_over="auto")
+    assert (info["carry_over"], info["include_due"]) == ("auto", True)
+    assert plan.options["carry_over"] == "auto"
+
+    info = await ws("set_plan_settings", include_due=False)
+    assert (info["carry_over"], info["include_due"]) == ("auto", False)
+    assert (await ws("get_plan"))["include_due"] is False
+
+    error = await ws("set_plan_settings", carry_over="sometimes")
+    assert error["code"] == "invalid_format"
+    error = await ws("set_plan_settings")
+    assert "No settings given" in error["message"]
+    assert plan.options["carry_over"] == "auto"
+
+
+async def test_set_plan_settings_is_for_administrators(
+    hass: HomeAssistant, plan, hass_ws_client, hass_read_only_access_token
+) -> None:
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json({"id": 1, "type": "home_tasks/set_plan_settings", "carry_over": "off"})
+    reply = await client.receive_json()
+    assert reply["success"] is False and reply["error"]["code"] == "unauthorized"
+
+
 async def test_set_plan_lists_keeps_a_chosen_list_that_is_gone(
     hass: HomeAssistant, plan, store, mock_config_entry, ws
 ) -> None:

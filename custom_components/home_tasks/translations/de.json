@@ -61,7 +61,31 @@
           "workdays": "Die Tage, die es in diesem Plan gibt. Andere Tage werden \u00fcbersprungen. Ohne Auswahl ist es jeder Tag.",
           "include_due": "Eine Aufgabe, die an einem freien Tag f\u00e4llig ist, erscheint am Arbeitstag davor; \u00fcberf\u00e4llige Aufgaben erscheinen heute."
         }
+      },
+      "list": {
+        "title": "Einstellungen der Liste",
+        "description": "Einstellungen der Liste {name}. Sie gelten f\u00fcr jede Karte, die sie zeigt.",
+        "data": {
+          "todo_sort": "Reihenfolge in der To-do-Liste von Home Assistant",
+          "share_images": "Bilder mit anderen Listen teilen",
+          "tag_catalog": "Feste Tags",
+          "recurrence_reopen_on_complete": "Wiederkehrende Aufgaben sofort wieder \u00f6ffnen",
+          "recurrence_reopen_lead": "Fr\u00fcher wieder \u00f6ffnen"
+        },
+        "data_description": {
+          "todo_sort": "F\u00fcr die To-do-Entit\u00e4t der Liste (To-do-Seite, Handy, Assist). Eintr\u00e4ge lassen sich nur in manueller Reihenfolge verschieben.",
+          "share_images": "Aus beh\u00e4lt die Bilder dieser Liste f\u00fcr sich - derselbe Aufgabentitel in einer anderen Liste bekommt ein eigenes Bild.",
+          "tag_catalog": "Werden beim Taggen einer Aufgabe dieser Liste immer angeboten.",
+          "recurrence_reopen_on_complete": "Eine abgehakte wiederkehrende Aufgabe kommt sofort zur\u00fcck, f\u00e4llig zum n\u00e4chsten Termin.",
+          "recurrence_reopen_lead": "Wird von einer Aufgabe \u00fcbernommen, wenn ihre Wiederholung eingeschaltet wird. Ohne Wirkung, wenn Aufgaben sofort wieder \u00f6ffnen."
+        }
       }
+    },
+    "error": {
+      "invalid_setting": "Die Einstellungen konnten nicht gespeichert werden: {error}"
+    },
+    "abort": {
+      "list_not_loaded": "Die Liste ist nicht geladen. Aktiviere sie oder lade die Integration zuerst neu."
     }
   },
   "selector": {
@@ -81,6 +105,15 @@
         "off": "Stehen lassen",
         "suggest": "\u00dcbernahme anbieten",
         "auto": "Automatisch \u00fcbernehmen"
+      }
+    },
+    "list_todo_sort": {
+      "options": {
+        "manual": "Manuell",
+        "due": "F\u00e4lligkeit",
+        "priority": "Priorit\u00e4t",
+        "title": "Titel (A-Z)",
+        "person": "Zugewiesen"
       }
     }
   }

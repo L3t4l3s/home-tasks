@@ -340,7 +340,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: List",
     picker_plan_name: "Home Tasks: Day plan",
     picker_list_desc: "Task lists in columns, with drag & drop, sub-tasks, notes and due dates.",
-    picker_plan_desc: "The days of a day plan: tasks from several lists in the order you work on them."
+    picker_plan_desc: "The days of a day plan: tasks from several lists in the order you work on them.",
+    ed_plan_carry_over: "Unfinished tasks of the last planned day",
+    ed_plan_carry_off: "Leave them",
+    ed_plan_carry_suggest: "Offer to carry them over",
+    ed_plan_carry_auto: "Carry them over automatically",
+    ed_plan_include_due: "Show tasks on the day they are due"
   },
   nl: {
     ed_default_priority: "Standaardprioriteit",
@@ -670,7 +675,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lijst",
     picker_plan_name: "Home Tasks: Dagplan",
     picker_list_desc: "Takenlijsten in kolommen, met slepen, subtaken, notities en vervaldatums.",
-    picker_plan_desc: "De dagen van een dagplan: taken uit meerdere lijsten in de volgorde waarin je ze afwerkt."
+    picker_plan_desc: "De dagen van een dagplan: taken uit meerdere lijsten in de volgorde waarin je ze afwerkt.",
+    ed_plan_carry_over: "Onafgemaakte taken van de laatst geplande dag",
+    ed_plan_carry_off: "Laten staan",
+    ed_plan_carry_suggest: "Aanbieden om over te nemen",
+    ed_plan_carry_auto: "Automatisch overnemen",
+    ed_plan_include_due: "Taken tonen op de dag dat ze vervallen"
   },
   it: {
     ed_default_priority: "Priorità predefinita",
@@ -1000,7 +1010,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Piano giornaliero",
     picker_list_desc: "Elenchi di attività in colonne, con trascinamento, sottoattività, note e scadenze.",
-    picker_plan_desc: "I giorni di un piano giornaliero: attività di più liste nell'ordine in cui le svolgi."
+    picker_plan_desc: "I giorni di un piano giornaliero: attività di più liste nell'ordine in cui le svolgi.",
+    ed_plan_carry_over: "Attività non completate dell'ultimo giorno pianificato",
+    ed_plan_carry_off: "Lasciale",
+    ed_plan_carry_suggest: "Proponi di riportarle",
+    ed_plan_carry_auto: "Riportale automaticamente",
+    ed_plan_include_due: "Mostra le attività nel giorno di scadenza"
   },
   pl: {
     ed_default_priority: "Domyślny priorytet",
@@ -1330,7 +1345,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Plan dnia",
     picker_list_desc: "Listy zadań w kolumnach, z przeciąganiem, podzadaniami, notatkami i terminami.",
-    picker_plan_desc: "Dni planu dnia: zadania z kilku list w kolejności, w jakiej je wykonujesz."
+    picker_plan_desc: "Dni planu dnia: zadania z kilku list w kolejności, w jakiej je wykonujesz.",
+    ed_plan_carry_over: "Niewykonane zadania z ostatniego zaplanowanego dnia",
+    ed_plan_carry_off: "Zostaw je",
+    ed_plan_carry_suggest: "Zaproponuj przeniesienie",
+    ed_plan_carry_auto: "Przenieś automatycznie",
+    ed_plan_include_due: "Pokazuj zadania w dniu ich terminu"
   },
   sv: {
     ed_default_priority: "Standardprioritet",
@@ -1660,7 +1680,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Dagsplan",
     picker_list_desc: "Uppgiftslistor i kolumner, med dra och släpp, deluppgifter, anteckningar och förfallodatum.",
-    picker_plan_desc: "Dagarna i en dagsplan: uppgifter från flera listor i den ordning du gör dem."
+    picker_plan_desc: "Dagarna i en dagsplan: uppgifter från flera listor i den ordning du gör dem.",
+    ed_plan_carry_over: "Ofärdiga uppgifter från den senast planerade dagen",
+    ed_plan_carry_off: "Låt dem vara",
+    ed_plan_carry_suggest: "Erbjud att flytta över dem",
+    ed_plan_carry_auto: "Flytta över dem automatiskt",
+    ed_plan_include_due: "Visa uppgifter på dagen de förfaller"
   },
   fr: {
     ed_default_priority: "Priorité par défaut",
@@ -1990,7 +2015,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks : Liste",
     picker_plan_name: "Home Tasks : Plan du jour",
     picker_list_desc: "Listes de tâches en colonnes, avec glisser-déposer, sous-tâches, notes et échéances.",
-    picker_plan_desc: "Les jours d'un plan du jour : des tâches de plusieurs listes dans l'ordre où vous les traitez."
+    picker_plan_desc: "Les jours d'un plan du jour : des tâches de plusieurs listes dans l'ordre où vous les traitez.",
+    ed_plan_carry_over: "Tâches non terminées du dernier jour planifié",
+    ed_plan_carry_off: "Les laisser",
+    ed_plan_carry_suggest: "Proposer de les reporter",
+    ed_plan_carry_auto: "Les reporter automatiquement",
+    ed_plan_include_due: "Afficher les tâches le jour de leur échéance"
   },
   pt: {
     ed_default_priority: "Prioridade padrão",
@@ -2320,7 +2350,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Plano diário",
     picker_list_desc: "Listas de tarefas em colunas, com arrastar e largar, subtarefas, notas e prazos.",
-    picker_plan_desc: "Os dias de um plano diário: tarefas de várias listas pela ordem em que as realiza."
+    picker_plan_desc: "Os dias de um plano diário: tarefas de várias listas pela ordem em que as realiza.",
+    ed_plan_carry_over: "Tarefas por concluir do último dia planeado",
+    ed_plan_carry_off: "Deixá-las",
+    ed_plan_carry_suggest: "Oferecer para as transferir",
+    ed_plan_carry_auto: "Transferi-las automaticamente",
+    ed_plan_include_due: "Mostrar as tarefas no dia em que vencem"
   },
   "pt-BR": {
     ed_default_priority: "Prioridade padrão",
@@ -2650,7 +2685,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Plano diário",
     picker_list_desc: "Listas de tarefas em colunas, com arrastar e soltar, subtarefas, notas e prazos.",
-    picker_plan_desc: "Os dias de um plano diário: tarefas de várias listas na ordem em que você as realiza."
+    picker_plan_desc: "Os dias de um plano diário: tarefas de várias listas na ordem em que você as realiza.",
+    ed_plan_carry_over: "Tarefas não concluídas do último dia planejado",
+    ed_plan_carry_off: "Deixar como estão",
+    ed_plan_carry_suggest: "Oferecer para transferir",
+    ed_plan_carry_auto: "Transferir automaticamente",
+    ed_plan_include_due: "Mostrar tarefas no dia do vencimento"
   },
   es: {
     ed_default_priority: "Prioridad predeterminada",
@@ -2980,7 +3020,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Plan diario",
     picker_list_desc: "Listas de tareas en columnas, con arrastrar y soltar, subtareas, notas y vencimientos.",
-    picker_plan_desc: "Los días de un plan diario: tareas de varias listas en el orden en que las haces."
+    picker_plan_desc: "Los días de un plan diario: tareas de varias listas en el orden en que las haces.",
+    ed_plan_carry_over: "Tareas sin terminar del último día planificado",
+    ed_plan_carry_off: "Dejarlas",
+    ed_plan_carry_suggest: "Ofrecer trasladarlas",
+    ed_plan_carry_auto: "Trasladarlas automáticamente",
+    ed_plan_include_due: "Mostrar las tareas el día de su vencimiento"
   },
   ru: {
     ed_default_priority: "Приоритет по умолчанию",
@@ -3310,7 +3355,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Список",
     picker_plan_name: "Home Tasks: План дня",
     picker_list_desc: "Списки задач в колонках: перетаскивание, подзадачи, заметки и сроки.",
-    picker_plan_desc: "Дни плана дня: задачи из нескольких списков в том порядке, в котором вы их выполняете."
+    picker_plan_desc: "Дни плана дня: задачи из нескольких списков в том порядке, в котором вы их выполняете.",
+    ed_plan_carry_over: "Невыполненные задачи последнего запланированного дня",
+    ed_plan_carry_off: "Оставить",
+    ed_plan_carry_suggest: "Предложить перенести",
+    ed_plan_carry_auto: "Переносить автоматически",
+    ed_plan_include_due: "Показывать задачи в день их срока"
   },
   cs: {
     ed_default_priority: "Výchozí priorita",
@@ -3640,7 +3690,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Seznam",
     picker_plan_name: "Home Tasks: Denní plán",
     picker_list_desc: "Seznamy úkolů ve sloupcích, s přetahováním, podúkoly, poznámkami a termíny.",
-    picker_plan_desc: "Dny denního plánu: úkoly z několika seznamů v pořadí, v jakém na nich pracujete."
+    picker_plan_desc: "Dny denního plánu: úkoly z několika seznamů v pořadí, v jakém na nich pracujete.",
+    ed_plan_carry_over: "Nedokončené úkoly posledního naplánovaného dne",
+    ed_plan_carry_off: "Nechat je",
+    ed_plan_carry_suggest: "Nabídnout přenesení",
+    ed_plan_carry_auto: "Přenést automaticky",
+    ed_plan_include_due: "Zobrazovat úkoly v den jejich termínu"
   },
   da: {
     ed_default_priority: "Standardprioritet",
@@ -3970,7 +4025,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Liste",
     picker_plan_name: "Home Tasks: Dagsplan",
     picker_list_desc: "Opgavelister i kolonner, med træk og slip, underopgaver, noter og forfaldsdatoer.",
-    picker_plan_desc: "Dagene i en dagsplan: opgaver fra flere lister i den rækkefølge, du løser dem."
+    picker_plan_desc: "Dagene i en dagsplan: opgaver fra flere lister i den rækkefølge, du løser dem.",
+    ed_plan_carry_over: "Ufærdige opgaver fra den sidst planlagte dag",
+    ed_plan_carry_off: "Lad dem være",
+    ed_plan_carry_suggest: "Tilbyd at overføre dem",
+    ed_plan_carry_auto: "Overfør dem automatisk",
+    ed_plan_include_due: "Vis opgaver på den dag, de forfalder"
   },
   no: {
     ed_default_priority: "Standardprioritet",
@@ -4300,7 +4360,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Liste",
     picker_plan_name: "Home Tasks: Dagsplan",
     picker_list_desc: "Oppgavelister i kolonner, med dra og slipp, underoppgaver, notater og forfallsdatoer.",
-    picker_plan_desc: "Dagene i en dagsplan: oppgaver fra flere lister i den rekkefølgen du gjør dem."
+    picker_plan_desc: "Dagene i en dagsplan: oppgaver fra flere lister i den rekkefølgen du gjør dem.",
+    ed_plan_carry_over: "Uferdige oppgaver fra den sist planlagte dagen",
+    ed_plan_carry_off: "La dem stå",
+    ed_plan_carry_suggest: "Tilby å flytte dem over",
+    ed_plan_carry_auto: "Flytt dem over automatisk",
+    ed_plan_include_due: "Vis oppgaver på dagen de forfaller"
   },
   fi: {
     ed_default_priority: "Oletusprioriteetti",
@@ -4630,7 +4695,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Päiväsuunnitelma",
     picker_list_desc: "Tehtävälistat sarakkeina: vedä ja pudota, alitehtävät, muistiinpanot ja eräpäivät.",
-    picker_plan_desc: "Päiväsuunnitelman päivät: tehtävät useista listoista siinä järjestyksessä, jossa teet ne."
+    picker_plan_desc: "Päiväsuunnitelman päivät: tehtävät useista listoista siinä järjestyksessä, jossa teet ne.",
+    ed_plan_carry_over: "Viimeisen suunnitellun päivän keskeneräiset tehtävät",
+    ed_plan_carry_off: "Jätä ne",
+    ed_plan_carry_suggest: "Tarjoa siirtoa",
+    ed_plan_carry_auto: "Siirrä automaattisesti",
+    ed_plan_include_due: "Näytä tehtävät eräpäivänään"
   },
   hu: {
     ed_default_priority: "Alapértelmezett prioritás",
@@ -4960,7 +5030,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Lista",
     picker_plan_name: "Home Tasks: Napi terv",
     picker_list_desc: "Feladatlisták oszlopokban, húzással, alfeladatokkal, jegyzetekkel és határidőkkel.",
-    picker_plan_desc: "Egy napi terv napjai: több lista feladatai abban a sorrendben, ahogy dolgozol rajtuk."
+    picker_plan_desc: "Egy napi terv napjai: több lista feladatai abban a sorrendben, ahogy dolgozol rajtuk.",
+    ed_plan_carry_over: "Az utolsó tervezett nap befejezetlen feladatai",
+    ed_plan_carry_off: "Hagyd őket",
+    ed_plan_carry_suggest: "Áthozatal felajánlása",
+    ed_plan_carry_auto: "Automatikus áthozatal",
+    ed_plan_include_due: "Feladatok megjelenítése a határidejük napján"
   },
   de: {
     ed_default_priority: "Standard-Priorität",
@@ -5290,7 +5365,12 @@ var ui_translations_default = {
     picker_list_name: "Home Tasks: Liste",
     picker_plan_name: "Home Tasks: Tagesplan",
     picker_list_desc: "Aufgabenlisten in Spalten, mit Drag & Drop, Unteraufgaben, Notizen und Fälligkeiten.",
-    picker_plan_desc: "Die Tage eines Tagesplans: Aufgaben aus mehreren Listen in der Reihenfolge, in der du sie erledigst."
+    picker_plan_desc: "Die Tage eines Tagesplans: Aufgaben aus mehreren Listen in der Reihenfolge, in der du sie erledigst.",
+    ed_plan_carry_over: "Unerledigte Aufgaben des letzten geplanten Tags",
+    ed_plan_carry_off: "Stehen lassen",
+    ed_plan_carry_suggest: "Übernahme anbieten",
+    ed_plan_carry_auto: "Automatisch übernehmen",
+    ed_plan_include_due: "Aufgaben an ihrem Fälligkeitstag anzeigen"
   }
 };
 
@@ -14680,6 +14760,19 @@ var EditorBase = class extends HTMLElement {
       this._loadLists();
     }
   }
+  // Settings of a list or plan may be changed elsewhere meanwhile - in its
+  // settings dialog in another tab. Coming back to this one reads them again.
+  connectedCallback() {
+    if (!this._onWindowFocus) {
+      this._onWindowFocus = () => {
+        if (this._listsLoaded && this.isConnected) this._loadLists();
+      };
+    }
+    window.addEventListener("focus", this._onWindowFocus);
+  }
+  disconnectedCallback() {
+    if (this._onWindowFocus) window.removeEventListener("focus", this._onWindowFocus);
+  }
   async _loadLists() {
     try {
       const [nativeResult, externalResult, plansResult] = await Promise.all([
@@ -14899,11 +14992,6 @@ var EditorBase = class extends HTMLElement {
       target: "_blank",
       rel: "noopener",
       textContent: `+ ${this._t("new_entry_link")}`
-    });
-    link.addEventListener("click", () => {
-      window.addEventListener("focus", () => {
-        if (this.isConnected) this._loadLists();
-      }, { once: true });
     });
     return link;
   }
@@ -16578,6 +16666,63 @@ var HomeTasksDayPlanCardEditor = class extends EditorBase {
         this._el("div", { className: "assignee-chip-row plan-workdays" }, chips)
       );
     }
+    const settingNodes = [];
+    if (planInfo) {
+      const saveSetting = (key, value) => {
+        if (!planInfo._savedSettings) {
+          planInfo._savedSettings = { carry_over: planInfo.carry_over, include_due: planInfo.include_due };
+        }
+        planInfo[key] = value;
+        const seq = planInfo._settingsSeq = (planInfo._settingsSeq || 0) + 1;
+        planInfo._settingsError = null;
+        this._render();
+        const both = {
+          carry_over: planInfo.carry_over || "suggest",
+          include_due: planInfo.include_due !== false
+        };
+        this._settingsWrite = (this._settingsWrite || Promise.resolve()).then(() => this._hass.callWS({ type: "home_tasks/set_plan_settings", plan: planInfo.id, ...both }).then((info) => {
+          planInfo._savedSettings = {
+            carry_over: info ? info.carry_over : planInfo.carry_over,
+            include_due: info ? info.include_due : planInfo.include_due
+          };
+          if (seq === planInfo._settingsSeq) {
+            Object.assign(planInfo, planInfo._savedSettings);
+            this._render();
+          }
+        }).catch((err) => {
+          if (seq === planInfo._settingsSeq) {
+            Object.assign(planInfo, planInfo._savedSettings);
+            planInfo._settingsError = err && err.message || String(err);
+            this._render();
+          }
+        }));
+      };
+      const carrySelect = this._editorSelect(
+        "ed_plan_carry_over",
+        "carry-over-select",
+        ["off", "suggest", "auto"].map((mode) => [mode, this._t(`ed_plan_carry_${mode}`)]),
+        planInfo.carry_over || "suggest",
+        (value) => saveSetting("carry_over", value)
+      );
+      const dueSwitch = document.createElement("ha-switch");
+      dueSwitch.className = "include-due-switch";
+      dueSwitch.checked = planInfo.include_due !== false;
+      dueSwitch.setAttribute("aria-label", this._t("ed_plan_include_due"));
+      dueSwitch.addEventListener("change", () => saveSetting("include_due", dueSwitch.checked));
+      settingNodes.push(
+        carrySelect,
+        this._el("div", { className: "toggle-row" }, [
+          this._el("span", { className: "toggle-label", textContent: this._t("ed_plan_include_due") }),
+          dueSwitch
+        ])
+      );
+      if (planInfo._settingsError) {
+        settingNodes.push(this._el("div", {
+          className: "hint plan-lists-error plan-settings-error",
+          textContent: planInfo._settingsError
+        }));
+      }
+    }
     const sections = [
       this._buildEditorSection("plan_view", "mdi:eye", "ed_sec_view", [
         groupLabel("ed_group_card"),
@@ -16587,6 +16732,7 @@ var HomeTasksDayPlanCardEditor = class extends EditorBase {
         ]),
         ...workdayNodes,
         ...planInfo && planInfo._daysError ? [this._el("div", { className: "hint plan-lists-error plan-days-error", textContent: planInfo._daysError })] : [],
+        ...settingNodes,
         groupLabel("ed_group_header"),
         this._el("div", { className: "toggle-grid" }, [
           toggle("date-switch", "due_date_lbl", "show_date", true),

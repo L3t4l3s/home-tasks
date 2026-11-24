@@ -125,6 +125,69 @@ export class HomeTasksDayPlanCardEditor extends EditorBase {
       );
     }
 
+    // The rest of the plan's own settings dialog: what becomes of the open
+    // tasks of the last planned day, and whether a task shows on the day it
+    // is due. Written to the plan right away, as the workdays; one write
+    // after the other, and back to what the plan has when one is refused.
+    const settingNodes = [];
+    if (planInfo) {
+      const saveSetting = (key, value) => {
+        if (!planInfo._savedSettings) {
+          planInfo._savedSettings = { carry_over: planInfo.carry_over, include_due: planInfo.include_due };
+        }
+        planInfo[key] = value;                                   // shown at once
+        const seq = (planInfo._settingsSeq = (planInfo._settingsSeq || 0) + 1);
+        planInfo._settingsError = null;
+        this._render();
+        // Both settings as shown now, in every write - as the workdays and
+        // lists: a later write holds the whole newer choice, so an earlier
+        // one that failed cannot take a value back behind the user's back.
+        const both = {
+          carry_over: planInfo.carry_over || "suggest",
+          include_due: planInfo.include_due !== false,
+        };
+        this._settingsWrite = (this._settingsWrite || Promise.resolve()).then(() =>
+          this._hass.callWS({ type: "home_tasks/set_plan_settings", plan: planInfo.id, ...both })
+            .then((info) => {
+              planInfo._savedSettings = {
+                carry_over: info ? info.carry_over : planInfo.carry_over,
+                include_due: info ? info.include_due : planInfo.include_due,
+              };
+              if (seq === planInfo._settingsSeq) {
+                Object.assign(planInfo, planInfo._savedSettings);
+                this._render();
+              }
+            })
+            .catch((err) => {
+              if (seq === planInfo._settingsSeq) {
+                Object.assign(planInfo, planInfo._savedSettings);
+                planInfo._settingsError = (err && err.message) || String(err);
+                this._render();
+              }
+            }));
+      };
+      const carrySelect = this._editorSelect("ed_plan_carry_over", "carry-over-select",
+        ["off", "suggest", "auto"].map((mode) => [mode, this._t(`ed_plan_carry_${mode}`)]),
+        planInfo.carry_over || "suggest", (value) => saveSetting("carry_over", value));
+      const dueSwitch = document.createElement("ha-switch");
+      dueSwitch.className = "include-due-switch";
+      dueSwitch.checked = planInfo.include_due !== false;
+      dueSwitch.setAttribute("aria-label", this._t("ed_plan_include_due"));
+      dueSwitch.addEventListener("change", () => saveSetting("include_due", dueSwitch.checked));
+      settingNodes.push(
+        carrySelect,
+        this._el("div", { className: "toggle-row" }, [
+          this._el("span", { className: "toggle-label", textContent: this._t("ed_plan_include_due") }),
+          dueSwitch,
+        ]),
+      );
+      if (planInfo._settingsError) {
+        settingNodes.push(this._el("div", {
+          className: "hint plan-lists-error plan-settings-error", textContent: planInfo._settingsError,
+        }));
+      }
+    }
+
     const sections = [
       this._buildEditorSection("plan_view", "mdi:eye", "ed_sec_view", [
         groupLabel("ed_group_card"),
@@ -136,6 +199,7 @@ export class HomeTasksDayPlanCardEditor extends EditorBase {
         ...(planInfo && planInfo._daysError
           ? [this._el("div", { className: "hint plan-lists-error plan-days-error", textContent: planInfo._daysError })]
           : []),
+        ...settingNodes,
         groupLabel("ed_group_header"),
         this._el("div", { className: "toggle-grid" }, [
           toggle("date-switch", "due_date_lbl", "show_date", true),

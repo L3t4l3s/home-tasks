@@ -720,9 +720,11 @@ async def test_plan_settings(hass: HomeAssistant, plan, store, mock_config_entry
     assert _sensor(hass, plan).state == "1"
 
 
-async def test_only_a_plan_has_settings(hass: HomeAssistant, plan, mock_config_entry) -> None:
+async def test_a_plan_and_a_list_have_their_own_settings(hass: HomeAssistant, plan, mock_config_entry) -> None:
     assert plan.supports_options is True
-    assert mock_config_entry.supports_options is False
+    assert mock_config_entry.supports_options is True
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    assert result["step_id"] == "list"
 
 
 # ---------------------------------------------------------------------------

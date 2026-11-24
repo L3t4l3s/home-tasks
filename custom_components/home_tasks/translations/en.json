@@ -61,7 +61,31 @@
           "workdays": "The days this plan has. Other days are skipped. Nothing selected means every day.",
           "include_due": "A task that is due on a day off appears on the workday before it; overdue tasks appear today."
         }
+      },
+      "list": {
+        "title": "List settings",
+        "description": "Settings of the list {name}. They hold for every card that shows it.",
+        "data": {
+          "todo_sort": "Order in Home Assistant's to-do list",
+          "share_images": "Share images with other lists",
+          "tag_catalog": "Fixed tags",
+          "recurrence_reopen_on_complete": "Reopen recurring tasks right away",
+          "recurrence_reopen_lead": "Reopen early"
+        },
+        "data_description": {
+          "todo_sort": "For the list's to-do entity (to-do page, phone, Assist). Items can only be moved in manual order.",
+          "share_images": "Off keeps this list's pictures to itself - the same task title on another list gets its own image.",
+          "tag_catalog": "Always offered when tagging a task in this list.",
+          "recurrence_reopen_on_complete": "A ticked-off recurring task comes straight back, due on its next occurrence.",
+          "recurrence_reopen_lead": "Taken over by a task when its recurrence is switched on. Not used when tasks reopen right away."
+        }
       }
+    },
+    "error": {
+      "invalid_setting": "The settings could not be saved: {error}"
+    },
+    "abort": {
+      "list_not_loaded": "The list is not loaded. Enable it or reload the integration first."
     }
   },
   "selector": {
@@ -81,6 +105,15 @@
         "off": "Leave them",
         "suggest": "Offer to carry them over",
         "auto": "Carry them over automatically"
+      }
+    },
+    "list_todo_sort": {
+      "options": {
+        "manual": "Manual",
+        "due": "Due date",
+        "priority": "Priority",
+        "title": "Title (A-Z)",
+        "person": "Assigned"
       }
     }
   }
