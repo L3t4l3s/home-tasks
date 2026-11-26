@@ -96,6 +96,10 @@ class PlanStore:
     - ``dropped`` (only ever true) marks an unfinished item of a past day
       that was taken off the plan afterwards: the day keeps it as it was
       left, but it is not carried over any more.
+    - ``skip`` (only ever true, with ``auto``) is no row: the day does not
+      show the task through its due date or as carried over. A recurring
+      task sits on several days, and a row of it moved off its due day
+      would otherwise come back there.
     """
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
@@ -230,6 +234,53 @@ def _parse_date(value) -> date | None:
 def _completed_on(task: dict) -> date | None:
     """The local date a task was completed on."""
     stamp = dt_util.parse_datetime(task.get("completed_at") or "")
+    return dt_util.as_local(stamp).date() if stamp else None
+
+
+# ---------------------------------------------------------------------------
+#  Recurring tasks
+# ---------------------------------------------------------------------------
+
+def is_recurring(task: dict) -> bool:
+    """Whether a task's series goes on (RECURRING_PLAN_SPEC.md §2).
+
+    Such a task may sit on several days of a plan, once per day. A series
+    that has ended is a task like any other: its last round was the end of
+    it. A native list says so on completion with an explicit ``reopen_at``
+    of None, and both kinds switch recurrence off once a count runs out.
+    """
+    if not (task.get("recurrence_enabled") and task.get("recurrence_unit")):
+        return False
+    if task.get("completed") and "reopen_at" in task and task["reopen_at"] is None:
+        return False
+    left = task.get("recurrence_remaining_count")
+    return not (task.get("recurrence_end_type") == "count" and left is not None and left <= 0)
+
+
+def round_day(task: dict, current: date, linked: bool) -> date | None:
+    """The day of a recurring task's current round.
+
+    Open: its due date, or the plan's current day when it has none. Done
+    and waiting: the occurrence it opens again for. A native list moves the
+    due date there on completion; a linked list does not (the provider owns
+    the date), and neither does a task without a due date - there it is
+    worked out from the completion, as the reopen timer does. None when the
+    series has nothing more to give.
+    """
+    due = _parse_date(task.get("due_date"))
+    if not task.get("completed"):
+        return due or current
+    if due and not linked:
+        return due
+    from . import _compute_next_reopen_target, _parse_completed_at
+
+    target = _compute_next_reopen_target(task, _parse_completed_at(task))
+    return dt_util.as_local(target).date() if target else None
+
+
+def _reopen_day(task: dict) -> date | None:
+    """The local date a completed task is set to open again on."""
+    stamp = dt_util.parse_datetime(task.get("reopen_at") or "")
     return dt_util.as_local(stamp).date() if stamp else None
 
 
@@ -427,18 +478,31 @@ class PlanView:
         self._away = {src.entry_id for src in self.sources if src.away}
         # (list, task id) -> the day the task is explicitly planned on, from
         # the current day on. Ids are only unique within a list: two linked
-        # lists can hold a task with the same id.
+        # lists can hold a task with the same id. A recurring task can be
+        # planned on several days: placed_days has all of them (placed the
+        # last one).
         self.placed: dict[tuple[str, str], str] = {}
+        self.placed_days: dict[tuple[str, str], set[str]] = {}
+        # (list, task id) -> the days that must not show the task through its
+        # due date: its row was moved away from there (a recurring task).
+        self.skipped: dict[tuple[str, str], set[str]] = {}
         current_key = self.current.isoformat()
         for key, day in store.days.items():
             if key < current_key:
                 continue
             for item in day["items"]:
-                if not item.get("auto") and not item.get("done_on"):
+                if item.get("skip"):
+                    ref = self.item_key(item)
+                    if ref is not None:
+                        self.skipped.setdefault(ref, set()).add(key)
+                elif not item.get("auto") and not item.get("done_on"):
                     ref = self.item_key(item)
                     if ref is not None:
                         self.placed[ref] = key
+                        self.placed_days.setdefault(ref, set()).add(key)
         self._carry: tuple[str | None, list[tuple[str, dict]]] | None = None
+        self._rounds: dict[tuple[str, str], date | None] = {}
+        self._first_open: dict[tuple[str, str], str | None] = {}
 
     # --- lookups ---
 
@@ -482,18 +546,102 @@ class PlanView:
         stored = (self.store.days.get(day.isoformat()) or {}).get("items", [])
         return [item for item in stored if self.unreadable(item)]
 
-    def is_auto(self, task: dict, day: date) -> bool:
+    def kept_items(self, day: date, drop: set[tuple[str, str]] = frozenset()) -> list[dict]:
+        """What a write of *day* keeps besides its rows: the items of lists
+        that cannot be read (unread_items), and the day's skips - except
+        those of the tasks in *drop*, which are put on the day again."""
+        stored = (self.store.days.get(day.isoformat()) or {}).get("items", [])
+        skips = [
+            item for item in stored
+            if item.get("skip") and self.item_key(item) is not None and self.item_key(item) not in drop
+        ]
+        return skips + self.unread_items(day)
+
+    # --- recurring tasks ---
+
+    def recurs(self, entry_id: str, task: dict) -> bool:
+        """Whether a task of the list *entry_id* is a series that goes on."""
+        return is_recurring(task) and self.round_of(entry_id, task) is not None
+
+    def skips(self, entry_id: str, task: dict, key: str) -> bool:
+        """Whether the day *key* keeps a recurring task off through a skip.
+
+        Only while the task recurs: a skip is about one of its rounds. Once
+        the series ends or recurrence is switched off, the task is a one-off
+        one, and its due day shows it again (DAY_PLAN_SPEC.md §4 rule 7).
+        """
+        return key in self.skipped.get((entry_id, str(task["id"])), ()) and self.recurs(entry_id, task)
+
+    def round_of(self, entry_id: str, task: dict) -> date | None:
+        """The day of a recurring task's current round (round_day)."""
+        ref = (entry_id, str(task["id"]))
+        if ref not in self._rounds:
+            self._rounds[ref] = (
+                round_day(task, self.current, entry_id in self._linked) if is_recurring(task) else None
+            )
+        return self._rounds[ref]
+
+    def plannable_from(self, entry_id: str, task: dict) -> date | None:
+        """The first day a completed recurring task can be planned on: the
+        day it opens again. None when it cannot be planned at all.
+
+        The reopen lead can bring it back days before its next due date;
+        from that day on it is work again.
+        """
+        if not task.get("completed") or not self.recurs(entry_id, task):
+            return None
+        return max(_reopen_day(task) or self.round_of(entry_id, task), self.current)
+
+    def waiting(self) -> dict[str, dict[str, str]]:
+        """Completed recurring tasks that can be planned: list -> task id ->
+        the first day they can be planned on. For the card's search."""
+        found: dict[str, dict[str, str]] = {}
+        for src in self.sources:
+            for task in src.tasks:
+                start = self.plannable_from(src.entry_id, task)
+                if start is not None:
+                    found.setdefault(src.entry_id, {})[str(task["id"])] = start.isoformat()
+        return found
+
+    def first_open(self, entry_id: str, task: dict) -> str | None:
+        """The first day from the current day on where an open recurring task
+        has a row that is not done. Its row there completes it; the rows on
+        later days are previews (RECURRING_PLAN_SPEC.md §2)."""
+        ref = (entry_id, str(task["id"]))
+        if ref not in self._first_open:
+            days = set(self.placed_days.get(ref, ()))
+            due = self.due_on(task, entry_id) if self.include_due else None
+            if due is not None and not self.skips(entry_id, task, due.isoformat()):
+                days.add(due.isoformat())
+            if self.carry_over == "auto":
+                _from, carried = self.carry_candidates()
+                if any((e, str(t["id"])) == ref for e, t in carried):
+                    days.add(self.current.isoformat())
+            self._first_open[ref] = min(days) if days else None
+        return self._first_open[ref]
+
+    def is_auto(self, task: dict, day: date, entry_id: str | None = None) -> bool:
         """Whether a task put on *day* is there through its due date anyway.
 
         Never on a plan that leaves due tasks out: there the item would not
         be shown at all, so planning a task on its due day would lose it.
         """
-        return self.include_due and self.due_on(task) == day
+        return self.include_due and self.due_on(task, entry_id) == day
 
-    def due_on(self, task: dict) -> date | None:
-        """The plan day an open task is on through its due date."""
+    def due_on(self, task: dict, entry_id: str | None = None) -> date | None:
+        """The plan day a task is on through its due date.
+
+        An open task: its due date. A recurring task that is done and waits
+        for its next round (its list named with *entry_id*): the day of that
+        round, once it lies after today - it is that day's work already.
+        """
         if task.get("completed"):
-            return None
+            if entry_id is None or not task.get("due_date") or not self.recurs(entry_id, task):
+                return None
+            upcoming = self.round_of(entry_id, task)
+            if upcoming is None or upcoming <= self.today:
+                return None
+            return due_day(upcoming, self.today, self.workdays)
         due = _parse_date(task.get("due_date"))
         return due_day(due, self.today, self.workdays) if due else None
 
@@ -503,7 +651,9 @@ class PlanView:
 
     # --- rows ---
 
-    def _row(self, entry_id: str, task: dict, kind: str, completed: bool) -> dict:
+    def _row(
+        self, entry_id: str, task: dict, kind: str, completed: bool, preview: bool = False,
+    ) -> dict:
         return {
             "task_id": str(task["id"]),
             "entry_id": entry_id,
@@ -519,11 +669,18 @@ class PlanView:
             # planned: put there on purpose. due / overdue: there through
             # the due date, and only movable, not removable.
             "kind": kind,
+            # A recurring task's row that does not act on the task: a later
+            # round, or the next one while the task is still done. Ticking
+            # it would complete (or reopen) another round than the one shown.
+            "preview": preview,
         }
 
     def _due_kind(self, task: dict, completed: bool) -> str:
         due = task.get("due_date")
-        return "overdue" if due and not completed and due < self.today.isoformat() else "due"
+        # A recurring task waiting for its next round is not late: on a
+        # linked list its due date stays on the round it was done for.
+        late = due and not completed and not task.get("completed") and due < self.today.isoformat()
+        return "overdue" if late else "due"
 
     def carry_candidates(self) -> tuple[str | None, list[tuple[str, dict]]]:
         """What was planned on the last planned day and is still open.
@@ -561,7 +718,18 @@ class PlanView:
         rows: list[dict] = []
         seen: set[tuple[str, str]] = set()
 
+        def preview(entry_id: str, task: dict, done: bool) -> bool:
+            """A row of a recurring task that does not act on it (see _row)."""
+            if done or past or not self.recurs(entry_id, task):
+                return False
+            if task.get("completed"):
+                return True
+            first = self.first_open(entry_id, task)
+            return first is not None and key > first
+
         for item in stored.get("items", []):
+            if item.get("skip"):
+                continue
             found = self.find(item["task_id"], item.get("list"))
             if not found:
                 continue  # the task was deleted: the reference just goes
@@ -572,17 +740,20 @@ class PlanView:
             done = item.get("done_on") == key
             auto = bool(item.get("auto"))
             if not done and not past:
-                if auto and (not self.include_due or self.due_on(task) != day):
+                if auto and (not self.include_due or self.due_on(task, entry_id) != day):
                     continue  # the due date points elsewhere now
                 if task.get("completed"):
                     # External completions are remembered in done_on by the
                     # source observer, even without a provider timestamp.
-                    if _completed_on(task) != day:
+                    if _completed_on(task) == day:
+                        done = True
+                    elif not self.recurs(entry_id, task):
                         continue
-                    done = True
+                    # else: a recurring task waiting for its next round.
             seen.add(ref)
             rows.append(self._row(
                 entry_id, task, self._due_kind(task, done) if auto else "planned", done,
+                preview(entry_id, task, done),
             ))
 
         if self.include_due and not past:
@@ -590,13 +761,22 @@ class PlanView:
             for src in self.sources:
                 for task in src.tasks:
                     ref = (src.entry_id, str(task["id"]))
-                    if ref in seen or ref in self.placed or self.due_on(task) != day:
+                    if ref in seen or self.skips(src.entry_id, task, key):
+                        continue
+                    if self.due_on(task, src.entry_id) != day:
+                        continue
+                    # Explicit wins: a task planned on another day is there
+                    # only - unless it recurs, and then it is on several days.
+                    if ref in self.placed and not self.recurs(src.entry_id, task):
                         continue
                     seen.add(ref)
                     due_rows.append((src.entry_id, task))
             # Committed dates come first: oldest due, then by time, then by priority.
             due_rows.sort(key=lambda pair: _due_order(pair[1]))
-            rows = [self._row(e, t, self._due_kind(t, False), False) for e, t in due_rows] + rows
+            rows = [
+                self._row(e, t, self._due_kind(t, False), False, preview(e, t, False))
+                for e, t in due_rows
+            ] + rows
 
         result = {
             "date": key,
@@ -610,7 +790,8 @@ class PlanView:
             from_day, candidates = self.carry_candidates()
             carried = [
                 {**self._row(e, t, "planned", False), "carried_from": from_day}
-                for e, t in candidates if (e, str(t["id"])) not in seen
+                for e, t in candidates
+                if (e, str(t["id"])) not in seen and not self.skips(e, t, key)
             ]
             if carried and self.carry_over == "auto":
                 rows.extend(carried)
@@ -650,15 +831,48 @@ def _check_writable(view: PlanView, day: date) -> None:
         )
 
 
-def _find_open(view: PlanView, task_id, list_hint: str | None) -> tuple[str, dict]:
+def _find_plannable(view: PlanView, task_id, list_hint: str | None, day: date) -> tuple[str, dict]:
+    """A task that can be put on *day*: an open one, or a recurring one that
+    is done and opens again by then."""
     found = view.find(task_id, list_hint)
     if not found:
         raise ServiceValidationError(f"No task with id {task_id} in the lists of this plan")
-    if found[1].get("completed"):
-        raise ServiceValidationError(
-            f"{found[1].get('title') or task_id!r} is completed and can't be planned"
-        )
+    entry_id, task = found
+    if task.get("completed"):
+        title = task.get("title") or task_id
+        start = view.plannable_from(entry_id, task)
+        if start is None:
+            raise ServiceValidationError(f"{title!r} is completed and can't be planned")
+        if day < start:
+            raise ServiceValidationError(
+                f"{title!r} is done until {start.isoformat()}: it can be planned from that day on"
+            )
     return found
+
+
+def _move_off(
+    hass: HomeAssistant, entry: ConfigEntry, store: PlanStore, view: PlanView,
+    ref: tuple[str, str], key: str,
+) -> None:
+    """Take a recurring task's open row off one day, and only that one.
+
+    Its other days are other rounds and stay. A row that is there through
+    the due date would come back by itself: the day gets a skip for it.
+    """
+    day = store.days.get(key)
+    if day is not None:
+        day["items"] = [
+            i for i in day["items"]
+            if i.get("done_on") or i.get("skip") or view.item_key(i) != ref
+        ]
+    after = PlanView(hass, entry, store, today=view.today, sources=view.sources)
+    if any(
+        (row["entry_id"], row["task_id"]) == ref and not row["completed"]
+        for row in after.day(date.fromisoformat(key))["items"]
+    ):
+        store.day(key)["items"].append(
+            {"task_id": ref[1], "list": ref[0], "auto": True, "skip": True, "done_on": None}
+        )
 
 
 def _item_ref(item: dict) -> tuple[str, str]:
@@ -735,42 +949,55 @@ def _write(store: PlanStore, key: str, items: list[dict], updated_by: str, note=
 async def async_plan_task(
     hass: HomeAssistant, entry: ConfigEntry, store: PlanStore, task_id,
     day: date | None = None, position: str = "bottom", list_hint: str | None = None,
-    updated_by: str = "service",
+    updated_by: str = "service", from_day: date | None = None,
 ) -> None:
     """Put a task on a day. From today on a task sits on one day only, so
-    this moves it when it was planned elsewhere."""
+    this moves it when it was planned elsewhere.
+
+    A recurring task sits on several days, once per day: it is added to
+    *day*. With *from_day* its row there moves (and only that one).
+    """
     view = await async_plan_view(hass, entry, store)
     day = day or view.current
     _check_writable(view, day)
-    entry_id, task = _find_open(view, task_id, list_hint)
+    entry_id, task = _find_plannable(view, task_id, list_hint, day)
     ref = (entry_id, str(task["id"]))
 
     with _all_or_nothing(store):
-        _drop_open(view, ref, view.current.isoformat())
+        if not view.recurs(entry_id, task):
+            _drop_open(view, ref, view.current.isoformat())
+        elif from_day is not None and from_day != day and from_day >= view.current:
+            _move_off(hass, entry, store, view, ref, from_day.isoformat())
         view = PlanView(hass, entry, store, sources=view.sources)
         # The day's full order, so that "top" is the top of what the day shows.
         items = [i for i in view.materialize(day) if _item_ref(i) != ref]
-        item = {"task_id": ref[1], "list": entry_id, "auto": view.is_auto(task, day), "done_on": None}
+        item = {
+            "task_id": ref[1], "list": entry_id, "auto": view.is_auto(task, day, entry_id), "done_on": None,
+        }
         if position == "top":
             items.insert(0, item)
         else:
             items.append(item)
-        _write(store, day.isoformat(), items + view.unread_items(day), updated_by)
+        _write(store, day.isoformat(), items + view.kept_items(day, {ref}), updated_by)
         await store.async_save(view.today)
 
 
 async def async_set_day(
     hass: HomeAssistant, entry: ConfigEntry, store: PlanStore,
-    refs: list[tuple[str, str | None]], day: date | None = None, note=_UNSET,
+    refs: list[tuple], day: date | None = None, note=_UNSET,
     mode: str = "merge", updated_by: str = "service",
 ) -> None:
     """Set a day's order.
 
-    *refs* are ``(task id, list hint)`` in working order. ``merge`` keeps
-    what is on the day and is not named, after the named ones - so a
-    briefing can sort a day without wiping what the user planned the evening
-    before. ``replace`` takes the unnamed ones off, except what is done and
-    what is there through its due date.
+    *refs* are ``(task id, list hint)`` in working order, optionally with
+    the day a row was dragged from as a third value. ``merge`` keeps what is
+    on the day and is not named, after the named ones - so a briefing can
+    sort a day without wiping what the user planned the evening before.
+    ``replace`` takes the unnamed ones off, except what is done and what is
+    there through its due date.
+
+    A named task that is planned elsewhere moves here - a recurring one is
+    added instead, and moves only from the day it was dragged from.
     """
     view = await async_plan_view(hass, entry, store)
     day = day or view.current
@@ -781,21 +1008,28 @@ async def async_set_day(
     # a reorder in the card names the day's rows as they stand.
     on_day = {_item_ref(item) for item in view.materialize(day)}
     wanted: dict[tuple[str, str], dict] = {}
-    for task_id, list_hint in refs:
+    moved_from: dict[tuple[str, str], date] = {}
+    for task_id, list_hint, *rest in refs:
         found = view.find(task_id, list_hint)
         if not found or (found[0], str(found[1]["id"])) not in on_day:
-            found = _find_open(view, task_id, list_hint)
-        wanted.setdefault((found[0], str(found[1]["id"])), found[1])
+            found = _find_plannable(view, task_id, list_hint, day)
+        ref = (found[0], str(found[1]["id"]))
+        wanted.setdefault(ref, found[1])
+        if rest and rest[0] is not None:
+            moved_from.setdefault(ref, rest[0])
 
     with _all_or_nothing(store):
-        for ref in wanted:
-            _drop_open(view, ref, view.current.isoformat(), except_key=key)
+        for ref, task in wanted.items():
+            if not view.recurs(ref[0], task):
+                _drop_open(view, ref, view.current.isoformat(), except_key=key)
+            elif ref in moved_from and moved_from[ref] != day and moved_from[ref] >= view.current:
+                _move_off(hass, entry, store, view, ref, moved_from[ref].isoformat())
         view = PlanView(hass, entry, store, sources=view.sources)
         current = view.materialize(day)
         by_ref = {_item_ref(item): item for item in current}
         named = [
             by_ref.get(ref)
-            or {"task_id": ref[1], "list": ref[0], "auto": view.is_auto(task, day), "done_on": None}
+            or {"task_id": ref[1], "list": ref[0], "auto": view.is_auto(task, day, ref[0]), "done_on": None}
             for ref, task in wanted.items()
         ]
         rest = [item for item in current if _item_ref(item) not in wanted]
@@ -804,20 +1038,27 @@ async def async_set_day(
             keep = [item for item in rest if item["done_on"] or item["auto"]]
             taken_off = {_item_ref(item) for item in rest} - {_item_ref(item) for item in keep}
             rest = keep
-        _write(store, key, named + rest + view.unread_items(day), updated_by, note)
+        _write(store, key, named + rest + view.kept_items(day, set(wanted)), updated_by, note)
         _stop_carrying(hass, entry, store, taken_off)
         await store.async_save(view.today)
 
 
 async def async_unplan_task(
     hass: HomeAssistant, entry: ConfigEntry, store: PlanStore, task_id,
-    list_hint: str | None = None,
+    list_hint: str | None = None, day: date | None = None,
 ) -> None:
-    """Take a task off the plan. The task itself is not touched."""
+    """Take a task off the plan. The task itself is not touched.
+
+    With *day*, a recurring task leaves that day only; its other days are
+    other rounds. Without, it leaves every day it was put on.
+    """
     view = PlanView(hass, entry, store)
     task_id = str(task_id)
     found = view.find(task_id, list_hint)
     ref = (found[0], str(found[1]["id"])) if found else None
+    if found and day is not None and view.recurs(*found):
+        await _unplan_one_day(hass, entry, store, view, ref, found[1], day)
+        return
     current_key = view.current.isoformat()
     removed = False
     for key, day in store.days.items():
@@ -835,13 +1076,54 @@ async def async_unplan_task(
     if ref is not None and _stop_carrying(hass, entry, store, {ref}):
         removed = True
     if not removed:
-        if found and view.include_due and view.due_on(found[1]) is not None:
+        if found and view.include_due and view.due_on(found[1], found[0]) is not None:
             raise ServiceValidationError(
                 f"{found[1].get('title') or task_id!r} is on the plan through its due date: "
                 "move it to another day or change the due date"
             )
         raise ServiceValidationError(f"No task with id {task_id} on the plan")
     await store.async_save(view.today)
+
+
+async def _unplan_one_day(
+    hass: HomeAssistant, entry: ConfigEntry, store: PlanStore, view: PlanView,
+    ref: tuple[str, str], task: dict, day: date,
+) -> None:
+    """Take a recurring task's row off *day*. Its due day keeps it: that
+    row can be moved, not removed (DAY_PLAN_SPEC.md §4 rule 7).
+
+    That holds also where the task was planned on its due day, or is overdue
+    on a day it was planned for: the planned row reads as "planned", but
+    without it the due row is there. So no skip is written here - only a move
+    writes one - and a day that still shows the task refuses.
+    """
+    title = task.get("title") or ref[1]
+    if day < view.current:
+        raise ServiceValidationError(f"{day.isoformat()} is past: its rows stay as they were left")
+    key = day.isoformat()
+
+    def open_row(v: PlanView) -> dict | None:
+        return next((
+            r for r in v.day(day)["items"]
+            if (r["entry_id"], r["task_id"]) == ref and not r["completed"]
+        ), None)
+
+    if open_row(view) is None:
+        raise ServiceValidationError(f"{title!r} is not open on {key}")
+    due_refusal = ServiceValidationError(
+        f"{title!r} is on {key} through its due date: move it to another day or change the due date"
+    )
+    with _all_or_nothing(store):
+        stored = store.days.get(key)
+        if stored is not None:
+            stored["items"] = [
+                i for i in stored["items"]
+                if i.get("done_on") or i.get("skip") or view.item_key(i) != ref
+            ]
+        _stop_carrying(hass, entry, store, {ref})
+        if open_row(PlanView(hass, entry, store, today=view.today, sources=view.sources)) is not None:
+            raise due_refusal
+        await store.async_save(view.today)
 
 
 async def async_untick(
@@ -873,11 +1155,13 @@ async def async_untick(
     for item in (store.days.get(key) or {}).get("items", []):
         if item.get("done_on") == key and view.item_key(item) == ref:
             # Open on today again - so not on a later day as well, where its
-            # next round may have been planned in the meantime.
-            _drop_open(view, ref, view.current.isoformat(), except_key=key)
+            # next round may have been planned in the meantime. A task that
+            # recurs keeps its later days: they are its other rounds.
+            if not view.recurs(entry_id, task):
+                _drop_open(view, ref, view.current.isoformat(), except_key=key)
             item["done_on"] = None
             # Kept on the day on purpose unless its due date holds it there.
-            item["auto"] = view.is_auto(task, view.today)
+            item["auto"] = view.is_auto(task, view.today, entry_id)
             item.pop("dropped", None)
             await store.async_save(view.today)
             return
@@ -991,7 +1275,8 @@ async def _async_follow_external(hass: HomeAssistant, entry: ConfigEntry, store:
         view = PlanView(hass, entry, store, sources=sources)
         key = view.today.isoformat()
         stored = (store.days.get(key) or {}).get("items", [])
-        refs = {view.item_key(item) for item in stored if not item.get("done_on")}
+        # A skip is no reference: it says the task is *not* on the day.
+        refs = {view.item_key(item) for item in stored if not item.get("done_on") and not item.get("skip")}
         for src in sources:
             if not src.entity_id or src.away or not provider_readable(hass, src.entity_id):
                 continue
@@ -1060,7 +1345,7 @@ async def async_mark_completed(
         view.include_due and due is not None and due_day(due, view.today, view.workdays) == view.today
     )
     for item in (store.days.get(key) or {}).get("items", []):
-        if view.item_key(item) == ref:
+        if not item.get("skip") and view.item_key(item) == ref:
             # A reorder can leave an auto reference behind after the due
             # date or plan settings change. It no longer belongs to today.
             if item.get("auto") and not was_due_today:
@@ -1070,7 +1355,9 @@ async def async_mark_completed(
                 await store.async_save(view.today)
             return
 
-    if ref in view.placed:
+    if ref in view.placed and not task.get("recurrence_enabled"):
+        # Planned on another day, so not on today. A recurring task is on
+        # several days: today's round is done today all the same.
         return
     # Carried over without having been written yet (carry-over "auto").
     from_day = next(
@@ -1111,7 +1398,7 @@ async def async_mark_completed(
                 break
             at = index + 1
         shown.insert(at, item)
-        day["items"] = shown + view.unread_items(view.today)
+        day["items"] = shown + view.kept_items(view.today)
     await store.async_save(view.today)
 
 

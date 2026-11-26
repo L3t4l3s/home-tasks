@@ -246,7 +246,11 @@ the plan, and taking a task off the plan leaves the task as it is.
 | Unfinished tasks of the last planned day | offer | `get_day_plan` offers them as `carry_over` while nothing is planned for today — or they come over automatically, or not at all |
 
 A plan covers its current day and the six plan days after it. From today on a
-task sits on one day only: planning it for another day moves it. Past days are
+task sits on one day only: planning it for another day moves it. A recurring
+task can sit on several days, once per day — the daily chore on each of the
+coming days. Its first open day is the one to tick off; the later ones show
+that it repeats. Once done, it can be planned again from the day it comes
+back, and it already shows on its next due day. Past days are
 kept for two weeks. A task keeps its day when it moves to another list, and
 when a provider gives it a new ID — Bring! does that on a rename.
 
@@ -294,8 +298,8 @@ that deletes.
 | `home_tasks__set_list_defaults` | Sets what new tasks of a list get, its fixed tags and how early recurring tasks come back |
 | `home_tasks__get_plan` | Reads a plan, 1–7 days |
 | `home_tasks__set_plan` | Sets the working order of a day and its note (`merge` or `replace`) |
-| `home_tasks__plan_task` | Puts one task on a day, or moves it there |
-| `home_tasks__unplan_task` | Takes a task off the plan |
+| `home_tasks__plan_task` | Puts one task on a day, or moves it there (a recurring task is added) |
+| `home_tasks__unplan_task` | Takes a task off the plan, or a recurring task off one day |
 
 The plan tools are there when there is a plan. In the **Home Tasks** set they
 take the plan's name as `plan` when there are several.
@@ -530,7 +534,10 @@ days: 5                        # 1–7 day columns; 1 = today only
   the completion back. A recurring task that has already been opened for
   its next round stays done on the day too — there a tap takes back the
   day's "done" only: the row is open on the day again, the task and its
-  next due date are left as they are.
+  next due date are left as they are. A recurring task on several days has a
+  repeat icon in place of the number on its later days: those rounds are
+  not due yet, and the icon ticks nothing off. Moving or removing such a row
+  moves or removes that day's row only.
 - **Tap a row** to open the task's details — the same editor as in its list.
   Right at the top are the plan's own actions: to the next day, to another
   day, off the plan. Tasks that are on a day through their due date can be

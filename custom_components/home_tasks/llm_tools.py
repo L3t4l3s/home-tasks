@@ -196,7 +196,12 @@ How a day plan works:
 {p}update_task change the task in its list, {p}unplan_task only takes it off the \
 plan. A task that is merely not for today is taken off the plan, not deleted.
 - From today on a task is on one day only. {p}plan_task moves it when it is \
-already planned.
+already planned. A recurring task is the exception: it can be on several days, \
+once per day, one round each; {p}plan_task adds it to the day, and \
+{p}unplan_task with a date takes it off that day only. Only its first open item \
+can be completed; items with "preview" true are later rounds, or the next \
+round of a task that is done until then. A recurring task that is done can be \
+planned from the day it opens again.
 - Every item of a day has a kind. "planned": put there on purpose. "due" and \
 "overdue": there because of the task's due date. Those can be moved to another \
 day with {p}plan_task but not removed; to get one off the plan, change the task's \
@@ -1142,7 +1147,8 @@ class GetPlanTool(_PlanTool):
     description = (
         "Read the plan: per day its note and its items in working order, each with "
         "task id, list, title, priority, tags, assignees, due date, whether it is done, "
-        "and its kind (planned, due, overdue). Today by default."
+        "its kind (planned, due, overdue), and whether it is a preview of a later round "
+        "of a recurring task. Today by default."
     )
     parameters = vol.Schema({
         vol.Optional("date", description=_DATE + "; the first day to read, today when left out"): str,
@@ -1210,7 +1216,8 @@ class PlanTaskTool(_PlanTool):
     idempotent = True
     description = (
         "Put one task on a day of the plan, at the bottom or the top. "
-        "A task that is already planned moves to that day."
+        "A task that is already planned moves to that day; a recurring task is added "
+        "and keeps its other days."
     )
     parameters = vol.Schema({
         vol.Required("task_id"): str,
@@ -1240,11 +1247,16 @@ class UnplanTaskTool(_PlanTool):
     parameters = vol.Schema({
         vol.Required("task_id"): str,
         vol.Optional("entry_id", description=_ENTRY_ID): str,
+        vol.Optional(
+            "date", description=_DATE + "; a recurring task leaves this day only, every day when left out",
+        ): str,
     })
 
     async def _run(self, hass: HomeAssistant, args: dict, llm_context: llm.LLMContext) -> dict:
         entry, store = self._plan(hass, args)
-        await async_unplan_task(hass, entry, store, args["task_id"], list_hint=args.get("entry_id"))
+        await async_unplan_task(
+            hass, entry, store, args["task_id"], list_hint=args.get("entry_id"), day=_date(args.get("date")),
+        )
         return {"success": True}
 
 

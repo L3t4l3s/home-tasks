@@ -200,18 +200,24 @@ class PlanOpenItemsSensor(SensorEntity):
             self._read()
         return self._day
 
+    def _rows(self) -> list[dict]:
+        """Today's rows that are today's work: not a preview of a recurring
+        task's next round, which cannot be done today."""
+        return [row for row in self._today()["items"] if not row.get("preview")]
+
     @property
     def native_value(self) -> int:
-        return len([row for row in self._today()["items"] if not row["completed"]])
+        return len([row for row in self._rows() if not row["completed"]])
 
     @property
     def extra_state_attributes(self) -> dict:
         day = self._today()
-        done = len([row for row in day["items"] if row["completed"]])
+        rows = self._rows()
+        done = len([row for row in rows if row["completed"]])
         return {
             "date": day["date"],
             "done": done,
-            "total": len(day["items"]),
+            "total": len(rows),
             "note": day["note"],
             "last_modified": self._last_modified,
         }

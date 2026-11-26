@@ -136,6 +136,9 @@ async def ws_get_plan(hass, connection, msg):
             "current": view.current.isoformat(),
             "horizon": [day.isoformat() for day in view.horizon()],
             "days": view.days(view.current, msg["days"]),
+            # Recurring tasks that are done and can be planned from a later
+            # day on, for "Plan a task": list -> task id -> that day.
+            "waiting": view.waiting(),
         })
     except Exception as err:  # noqa: BLE001
         _send_error(connection, msg["id"], err)
@@ -147,6 +150,8 @@ async def ws_get_plan(hass, connection, msg):
     vol.Required("task_id"): _ID,
     vol.Optional("entry_id"): _ID,
     vol.Optional("date"): _DATE,
+    # The day of the row that moves (a recurring task is on several days).
+    vol.Optional("from_date"): _DATE,
     vol.Optional("position", default="bottom"): vol.In(["top", "bottom"]),
 })
 @websocket_api.async_response
@@ -157,6 +162,7 @@ async def ws_plan_task(hass, connection, msg):
         await async_plan_task(
             hass, entry, store, msg["task_id"], day=msg.get("date"),
             position=msg["position"], list_hint=msg.get("entry_id"), updated_by="user",
+            from_day=msg.get("from_date"),
         )
         connection.send_result(msg["id"], {})
     except Exception as err:  # noqa: BLE001
@@ -193,13 +199,17 @@ async def ws_set_plan_day(hass, connection, msg):
     vol.Optional("plan"): _ID,
     vol.Required("task_id"): _ID,
     vol.Optional("entry_id"): _ID,
+    # A recurring task leaves this day only.
+    vol.Optional("date"): _DATE,
 })
 @websocket_api.async_response
 async def ws_unplan_task(hass, connection, msg):
     """Take a task off the plan; the task stays as it is."""
     try:
         entry, store = resolve_plan(hass, msg.get("plan"))
-        await async_unplan_task(hass, entry, store, msg["task_id"], list_hint=msg.get("entry_id"))
+        await async_unplan_task(
+            hass, entry, store, msg["task_id"], list_hint=msg.get("entry_id"), day=msg.get("date"),
+        )
         connection.send_result(msg["id"], {})
     except Exception as err:  # noqa: BLE001
         _send_error(connection, msg["id"], err)

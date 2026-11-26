@@ -59,6 +59,21 @@ async def test_old_completed_provider_tasks_do_not_become_done_today(hass, plan)
     assert MON not in plan_module.plan_store(hass, plan.entry_id).days
 
 
+async def test_a_skip_is_no_evidence_of_a_completion_today(hass, plan):
+    """A skip says the task is not on the day. A task already completed in
+    its provider, first seen now, is not done today because of one."""
+    linked, _adapter = await setup_linked_list(hass)
+    await overlay(hass, linked).async_set_overlay(
+        "uid-2", due_date=MON, recurrence_enabled=True, recurrence_unit="days", recurrence_value=1,
+    )
+    store = plan_module.plan_store(hass, plan.entry_id)
+    store.day(MON)["items"].append(
+        {"task_id": "uid-2", "list": linked.entry_id, "auto": True, "skip": True, "done_on": None}
+    )
+    await _today(hass)
+    assert not any(item.get("done_on") for item in store.days[MON]["items"])
+
+
 async def test_external_untick_takes_back_only_todays_completion(hass, plan):
     linked, _adapter = await setup_linked_list(hass)
     await _call(hass, "plan_task", task_id="uid-1", entry_id=linked.entry_id)

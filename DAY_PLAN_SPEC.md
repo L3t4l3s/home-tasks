@@ -77,7 +77,9 @@ A day is resolved live, in this order of rules:
 4. **Explicit wins**: a task planned on another day shows only there; its due
    badge stays visible on the row.
 5. **One day only**: from today on, a task sits on at most one day. Planning
-   it for another day moves it.
+   it for another day moves it. A recurring task is the exception. It can sit
+   on several days, once per day, and its first open row is the one that
+   completes it (`RECURRING_PLAN_SPEC.md`).
 6. **Non-workdays**: a due date on a non-workday shows on the last workday
    before it.
 7. **Due items cannot be removed**, only moved to another day. To get rid of
@@ -242,7 +244,8 @@ Known limits:
 How it was built, where the spec left it open:
 
 - On a day off, the plan's current day is the next workday.
-- A completed task cannot be planned.
+- A completed task cannot be planned. The exception is a recurring task: it
+  can be planned from the day it opens again (`RECURRING_PLAN_SPEC.md`).
 - Carry-over `suggest`: `get_day_plan` returns `carry_over` (date and items)
   for the current day while nothing is planned on it. `auto`: the items show
   on the current day with `carried_from` and are stored with the day's next

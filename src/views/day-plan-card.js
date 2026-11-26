@@ -239,7 +239,10 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
   _buildPlanDay(day, isCurrent) {
     const plan = this._plan;
     const rows = day.items || [];
-    const done = rows.filter((r) => r.completed).length;
+    // A preview is no work of the day: a recurring task's next round, done
+    // until then (the plan's sensor leaves it out as well).
+    const work = rows.filter((r) => !r.preview || r.completed);
+    const done = work.filter((r) => r.completed).length;
 
     // The date, the focus line and the progress bar are there unless the
     // card config switches them off (show_date, show_focus, show_progress).
@@ -257,9 +260,9 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
       headLine.push(this._el("span", { className: "plan-count", textContent: String(rows.length) }));
     } else if (opts.show_progress !== false) {
       const fill = this._el("div", { className: "plan-bar-fill" });
-      fill.style.width = rows.length ? `${Math.round((done / rows.length) * 100)}%` : "0%";
+      fill.style.width = work.length ? `${Math.round((done / work.length) * 100)}%` : "0%";
       headLine.push(this._el("div", { className: "plan-progress" }, [
-        this._el("span", { className: "plan-progress-text", textContent: this._t("progress", done, rows.length) }),
+        this._el("span", { className: "plan-progress-text", textContent: this._t("progress", done, work.length) }),
         this._el("div", { className: "plan-bar" }, [fill]),
       ]));
     }
@@ -352,6 +355,16 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
   // One row of a day: a task of one of the plan's lists, with its place in
   // the day's order where a list has the checkbox.
   _buildPlanRow(row, number, showList, day) {
+    // What is opened or edited is the row of this day (_taskStateKey).
+    this._planBuildDay = day.date;
+    try {
+      return this._buildPlanRowOfDay(row, number, showList, day);
+    } finally {
+      this._planBuildDay = null;
+    }
+  }
+
+  _buildPlanRowOfDay(row, number, showList, day) {
     const colIdx = this._planColByEntry ? this._planColByEntry.get(row.entry_id) : undefined;
     const cs = colIdx !== undefined ? this._columns[colIdx] : null;
     const task = cs ? (cs.tasks || []).find((t) => String(t.id) === String(row.task_id)) : null;
@@ -361,13 +374,17 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     const done = !!row.completed;
     let className = `task plan-row plan-kind-${row.kind}`;
     if (done) className += " completed";
+    if (row.preview) className += " preview";
 
     if (!task) {
       // The row's list has not answered yet: show what the plan knows.
       const meta = listBadge ? [this._el("div", { className: "task-meta" }, [listBadge])] : [];
       return this._el("div", { className }, [
         this._el("div", { className: "task-main" }, [
-          this._el("span", { className: "plan-num" + (done ? " done" : ""), textContent: done ? "✓" : String(number) }),
+          this._el("span", {
+            className: "plan-num" + (done ? " done" : "") + (row.preview ? " preview" : ""),
+            textContent: done ? "✓" : row.preview ? "↻" : String(number),
+          }),
           this._el("div", { className: "task-content" }, [
             this._el("span", { className: "task-title", textContent: row.title }),
             ...meta,
@@ -385,6 +402,12 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     const taskEl = this._el("div", { className, draggable: !done && !isEditing && !isExpanded });
     taskEl.dataset.taskId = task.id;
     taskEl.dataset.planEntry = row.entry_id;
+    // The day the row is on: a drag to another day moves this row only.
+    taskEl.dataset.planFrom = day.date;
+    // Whatever the row's own handlers do afterwards is about this day's row.
+    for (const type of ["pointerdown", "click", "dblclick", "focus", "input", "change", "keydown"]) {
+      taskEl.addEventListener(type, () => { this._planEventDay = day.date; }, true);
+    }
 
     const contentChildren = this._buildTaskContentChildren(task, colIdx, isEditing);
     const meta = this._buildTaskMetaBadges(task, col, cs, colIdx);
@@ -413,6 +436,20 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
 
   _buildPlanNumber(row, task, colIdx, number) {
     const done = !!row.completed;
+    if (row.preview && !done) {
+      // A later round of a recurring task, or its next one while it is done
+      // until then: ticking it would complete (or reopen) another round. It
+      // shows that it repeats and does nothing; the row opens as usual.
+      const icon = document.createElement("ha-icon");
+      icon.setAttribute("icon", "mdi:repeat");
+      const btn = this._el("button", {
+        className: "plan-num preview",
+        title: this._t("plan_preview_tip"),
+        "aria-disabled": "true",
+      }, [icon]);
+      btn.addEventListener("click", (e) => e.stopPropagation());
+      return btn;
+    }
     const btn = this._el("button", { className: "plan-num" + (done ? " done" : ""), title: task.title });
     if (done) {
       const icon = document.createElement("ha-icon");
@@ -553,16 +590,25 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     ]);
   }
 
-  // The plan's lists that hold an open task not on *day* yet.
+  // Whether a task of the list *entryId* can be put on *day*: an open one,
+  // or a recurring one that is done and opens again by then (the plan's
+  // "waiting" says from which day on).
+  _planPlannable(entryId, task, day) {
+    if (!task.completed) return true;
+    const from = ((this._plan && this._plan.waiting) || {})[entryId]?.[String(task.id)];
+    return !!from && from <= day.date;
+  }
+
+  // The plan's lists that hold a task to plan that is not on *day* yet.
   _planCandidateLists(day) {
     const onDay = new Set((day.items || []).map((r) => `${r.entry_id}|${r.task_id}`));
     return (this._plan.sources || []).filter((src, i) =>
       ((this._columns[i] && this._columns[i].tasks) || []).some(
-        (task) => !task.completed && !onDay.has(`${src.entry_id}|${task.id}`)
+        (task) => this._planPlannable(src.entry_id, task, day) && !onDay.has(`${src.entry_id}|${task.id}`)
       ));
   }
 
-  // Open tasks of the plan's lists that are not on *day* yet.
+  // Tasks of the plan's lists to plan that are not on *day* yet.
   _buildPlanCandidates(day, query, lists = new Set()) {
     const onDay = new Set((day.items || []).map((r) => `${r.entry_id}|${r.task_id}`));
     const q = String(query || "").trim().toLowerCase();
@@ -572,7 +618,7 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     sources.forEach((src, i) => {
       if (lists.size > 0 && !lists.has(src.entry_id)) return;
       for (const task of (this._columns[i] && this._columns[i].tasks) || []) {
-        if (task.completed || onDay.has(`${src.entry_id}|${task.id}`)) continue;
+        if (!this._planPlannable(src.entry_id, task, day) || onDay.has(`${src.entry_id}|${task.id}`)) continue;
         if (q && !String(task.title || "").toLowerCase().includes(q)) continue;
         found.push({ task, src });
       }
@@ -610,6 +656,8 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     if (row.completed) return [];
     const plan = this._plan;
     const ref = { task_id: String(task.id), entry_id: row.entry_id };
+    // A recurring task is on several days: what moves is this day's row.
+    const move = { ...ref, from_date: day.date };
     const others = (plan.horizon || []).filter((d) => d !== day.date);
     const next = (plan.horizon || [])[(plan.horizon || []).indexOf(day.date) + 1];
     const buttons = [];
@@ -620,17 +668,18 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     };
     if (next) {
       button("plan-next-btn", `→ ${this._planDayName(next, plan.today)}`, () =>
-        this._planWrite("home_tasks/plan_task", { ...ref, date: next }));
+        this._planWrite("home_tasks/plan_task", { ...move, date: next }));
     }
     if (others.length > 1) {
       button("plan-move-btn", `→ ${this._t("plan_move_day")}`, async () => {
         const date = await this._planDayDialog(task, others, plan.today, this._t("move_task"));
-        if (date) this._planWrite("home_tasks/plan_task", { ...ref, date });
+        if (date) this._planWrite("home_tasks/plan_task", { ...move, date });
       });
     }
     if (row.kind === "planned") {
+      // A recurring task leaves this day only; a one-off one is on no other.
       button("plan-remove-btn", this._t("plan_remove"), () =>
-        this._planWrite("home_tasks/unplan_task", { ...ref }));
+        this._planWrite("home_tasks/unplan_task", { ...ref, date: day.date }));
     } else {
       // There through its due date: it can be moved, not taken off. Say so
       // where the button would be, instead of leaving it out without a word.
@@ -664,6 +713,8 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
     const items = [...list.querySelectorAll(".task[data-task-id]")].map((n) => ({
       task_id: n.dataset.taskId,
       entry_id: n.dataset.planEntry,
+      // A row from another day: a recurring task moves from there only.
+      ...(n.dataset.planFrom && n.dataset.planFrom !== date ? { from_date: n.dataset.planFrom } : {}),
     }));
     const day = ((this._plan && this._plan.days) || []).find((d) => d.date === date);
     const was = ((day && day.items) || []).map((r) => `${r.entry_id}|${r.task_id}`).join("\n");
@@ -676,9 +727,13 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
 
   // ── TasksCardBase hooks ───────────────────────────────────────────────────
 
+  // A recurring task can be on several days, and each of its rows opens on
+  // its own. The day is the one of the row being built, else of the row an
+  // event last reached (see _buildPlanRow).
   _taskStateKey(taskId, colIdx) {
     const entryId = this._plan?.sources?.[colIdx]?.entry_id;
-    return JSON.stringify([entryId, String(taskId)]);
+    const day = this._planBuildDay || this._planEventDay || null;
+    return JSON.stringify([entryId, String(taskId), day]);
   }
 
   // The lists of the plan, as columns made from it - not columns of the
@@ -784,12 +839,15 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
 
   // A task can be on the plan twice (done today, open again tomorrow): the
   // row is the one of the list *colIdx*.
+  // A recurring task can be on several days: then it is the row of the day
+  // last touched.
   _findTaskRow(taskId, colIdx) {
     const src = this._plan?.sources?.[colIdx];
     if (!src) return null;
-    return this.shadowRoot.querySelector(
-      `.task[data-task-id="${CSS.escape(String(taskId))}"][data-plan-entry="${CSS.escape(String(src.entry_id))}"]`
-    );
+    const sel = `.task[data-task-id="${CSS.escape(String(taskId))}"][data-plan-entry="${CSS.escape(String(src.entry_id))}"]`;
+    const day = this._planBuildDay || this._planEventDay;
+    return (day && this.shadowRoot.querySelector(`${sel}[data-plan-from="${CSS.escape(day)}"]`))
+      || this.shadowRoot.querySelector(sel);
   }
 
   getCardSize() {
@@ -890,6 +948,13 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
       .plan-num ha-icon { --mdc-icon-size: 16px; display: flex; }
       .plan-kind-overdue .plan-num:not(.done) { border-color: var(--todo-error); color: var(--todo-error); }
       .plan-kind-overdue button.plan-num:hover:not(:disabled) { background: var(--todo-error); }
+      /* A later round of a recurring task: it repeats here, nothing to tick. */
+      .plan-num.preview, .plan-kind-overdue .plan-num.preview {
+        border-style: dashed; border-color: var(--todo-secondary-text); color: var(--todo-secondary-text);
+        cursor: default;
+      }
+      button.plan-num.preview:hover { background: transparent; color: var(--todo-secondary-text); }
+      .plan-row.preview .task-title { color: var(--todo-secondary-text); }
       .plan-list-badge {
         font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap;
         background: rgba(var(--rgb-primary-text-color, 33, 33, 33), 0.08); color: var(--todo-secondary-text);

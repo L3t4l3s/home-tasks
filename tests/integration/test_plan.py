@@ -104,6 +104,7 @@ async def test_a_planned_task_shows_with_its_list_and_stays_in_it(
         "title": "Write report", "priority": 3, "tags": ["p:x"],
         "assigned_person": "person.kevin", "assigned_persons": ["person.kevin"],
         "due_date": None, "due_time": None, "completed": False, "kind": "planned",
+        "preview": False,
     }
     assert store.get_task(task_id)["title"] == "Write report"   # untouched, still in its list
 

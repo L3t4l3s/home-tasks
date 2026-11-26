@@ -946,7 +946,8 @@ set_day_plan:
   name: Set Day Plan
   description: >-
     Set the tasks of a plan day and their order. The tasks stay in their
-    lists; a task that was planned for another day moves to this one.
+    lists; a task that was planned for another day moves to this one, a
+    recurring task is added and keeps its other days.
   fields:
     plan:
       name: Plan
@@ -994,7 +995,8 @@ plan_task:
   name: Plan Task
   description: >-
     Put a task on a plan day. The task stays in its list; if it was planned
-    for another day, it moves.
+    for another day, it moves. A recurring task can be on several days, once
+    per day: it is added to the day instead.
   fields:
     plan:
       name: Plan
@@ -1016,6 +1018,13 @@ plan_task:
     date:
       name: Date
       description: The day, one of the plan's next seven days. Left out, the plan's current day.
+      selector:
+        date:
+    from_date:
+      name: From date
+      description: >-
+        Recurring tasks only: the day whose row moves to the new day. Left
+        out, the task is added and stays on its other days.
       selector:
         date:
     position:
@@ -1053,3 +1062,10 @@ unplan_task:
         a task with the same ID.
       selector:
         text:
+    date:
+      name: Date
+      description: >-
+        Recurring tasks only: take it off this day and leave its other days.
+        Left out, it leaves every day it was put on.
+      selector:
+        date:

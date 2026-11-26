@@ -23,18 +23,24 @@ from .plan import (
 )
 
 # A task on a plan: its id, or the id with the list it is in. The list is
-# only a hint - ids are looked up across the plan's lists.
+# only a hint - ids are looked up across the plan's lists. A row dragged
+# from another day names that day: a recurring task moves from there only.
 TASK_REF = vol.Any(
     cv.string,
-    vol.Schema({vol.Required("task_id"): cv.string, vol.Optional("entry_id"): cv.string}),
+    vol.Schema({
+        vol.Required("task_id"): cv.string,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("from_date"): cv.date,
+    }),
 )
 
 
-def task_ref(value) -> tuple[str, str | None]:
-    """``(task id, list hint)`` of a reference as TASK_REF lets it through."""
+def task_ref(value) -> tuple[str, str | None, date | None]:
+    """``(task id, list hint, day it comes from)`` of a reference as
+    TASK_REF lets it through."""
     if isinstance(value, dict):
-        return value["task_id"], value.get("entry_id")
-    return value, None
+        return value["task_id"], value.get("entry_id"), value.get("from_date")
+    return value, None, None
 
 
 def async_register_plan_services(hass: HomeAssistant) -> None:
@@ -63,13 +69,14 @@ def async_register_plan_services(hass: HomeAssistant) -> None:
         await async_plan_task(
             hass, entry, store, call.data["task_id"],
             day=call.data.get("date"), position=call.data["position"],
-            list_hint=call.data.get("entry_id"),
+            list_hint=call.data.get("entry_id"), from_day=call.data.get("from_date"),
         )
 
     async def async_handle_unplan_task(call: ServiceCall) -> None:
         entry, store = resolve_plan(hass, call.data.get("plan"))
         await async_unplan_task(
             hass, entry, store, call.data["task_id"], list_hint=call.data.get("entry_id"),
+            day=call.data.get("date"),
         )
 
     hass.services.async_register(
@@ -101,6 +108,7 @@ def async_register_plan_services(hass: HomeAssistant) -> None:
             vol.Required("task_id"): cv.string,
             vol.Optional("entry_id"): cv.string,
             vol.Optional("date"): cv.date,
+            vol.Optional("from_date"): cv.date,
             vol.Optional("position", default="bottom"): vol.In(["top", "bottom"]),
         }),
     )
@@ -110,6 +118,7 @@ def async_register_plan_services(hass: HomeAssistant) -> None:
             vol.Optional("plan"): cv.string,
             vol.Required("task_id"): cv.string,
             vol.Optional("entry_id"): cv.string,
+            vol.Optional("date"): cv.date,
         }),
     )
 

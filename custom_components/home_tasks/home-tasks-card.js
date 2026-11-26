@@ -334,6 +334,7 @@ var ui_translations_default = {
     ed_plan_days: "Days shown",
     ed_plan_all_lists: "All lists",
     plan_due_hint: "On the plan through its due date: move it, or change the date.",
+    plan_preview_tip: "Repeats: a later round of this task. Tick off the first open one.",
     ed_plan_workdays: "Workdays",
     new_entry_link: "Create a new list or day plan",
     ed_plan_list_missing: "List not available",
@@ -669,6 +670,7 @@ var ui_translations_default = {
     ed_plan_days: "Getoonde dagen",
     ed_plan_all_lists: "Alle lijsten",
     plan_due_hint: "Staat op het plan door de vervaldatum: verplaats de taak of wijzig de datum.",
+    plan_preview_tip: "Herhaalt zich: een latere ronde van deze taak. Vink de eerste openstaande af.",
     ed_plan_workdays: "Werkdagen",
     new_entry_link: "Nieuwe lijst of nieuw dagplan aanmaken",
     ed_plan_list_missing: "Lijst niet beschikbaar",
@@ -1004,6 +1006,7 @@ var ui_translations_default = {
     ed_plan_days: "Giorni mostrati",
     ed_plan_all_lists: "Tutte le liste",
     plan_due_hint: "È nel piano per la data di scadenza: spostala o cambia la data.",
+    plan_preview_tip: "Si ripete: un turno successivo di questa attività. Spunta il primo ancora aperto.",
     ed_plan_workdays: "Giorni lavorativi",
     new_entry_link: "Crea una nuova lista o un nuovo piano giornaliero",
     ed_plan_list_missing: "Lista non disponibile",
@@ -1339,6 +1342,7 @@ var ui_translations_default = {
     ed_plan_days: "Wyświetlane dni",
     ed_plan_all_lists: "Wszystkie listy",
     plan_due_hint: "Jest w planie ze względu na termin: przenieś zadanie lub zmień datę.",
+    plan_preview_tip: "Powtarza się: późniejsza runda tego zadania. Odhacz pierwszą otwartą.",
     ed_plan_workdays: "Dni robocze",
     new_entry_link: "Utwórz nową listę lub plan dnia",
     ed_plan_list_missing: "Lista niedostępna",
@@ -1674,6 +1678,7 @@ var ui_translations_default = {
     ed_plan_days: "Visade dagar",
     ed_plan_all_lists: "Alla listor",
     plan_due_hint: "Står i planen genom sitt förfallodatum: flytta den eller ändra datumet.",
+    plan_preview_tip: "Upprepas: en senare omgång av uppgiften. Bocka av den första öppna.",
     ed_plan_workdays: "Arbetsdagar",
     new_entry_link: "Skapa en ny lista eller dagsplan",
     ed_plan_list_missing: "Listan är inte tillgänglig",
@@ -2009,6 +2014,7 @@ var ui_translations_default = {
     ed_plan_days: "Jours affichés",
     ed_plan_all_lists: "Toutes les listes",
     plan_due_hint: "Figure dans le plan par sa date d'échéance : déplacez-la ou modifiez la date.",
+    plan_preview_tip: "Se répète : un tour ultérieur de cette tâche. Cochez le premier encore ouvert.",
     ed_plan_workdays: "Jours ouvrés",
     new_entry_link: "Créer une nouvelle liste ou un plan du jour",
     ed_plan_list_missing: "Liste indisponible",
@@ -2344,6 +2350,7 @@ var ui_translations_default = {
     ed_plan_days: "Dias apresentados",
     ed_plan_all_lists: "Todas as listas",
     plan_due_hint: "Está no plano pela data de vencimento: mova-a ou altere a data.",
+    plan_preview_tip: "Repete-se: uma ronda posterior desta tarefa. Marque a primeira em aberto.",
     ed_plan_workdays: "Dias úteis",
     new_entry_link: "Criar uma nova lista ou um plano diário",
     ed_plan_list_missing: "Lista indisponível",
@@ -2679,6 +2686,7 @@ var ui_translations_default = {
     ed_plan_days: "Dias exibidos",
     ed_plan_all_lists: "Todas as listas",
     plan_due_hint: "Está no plano pela data de vencimento: mova-a ou altere a data.",
+    plan_preview_tip: "Repete: uma rodada posterior desta tarefa. Marque a primeira em aberto.",
     ed_plan_workdays: "Dias úteis",
     new_entry_link: "Criar uma nova lista ou um plano diário",
     ed_plan_list_missing: "Lista indisponível",
@@ -3014,6 +3022,7 @@ var ui_translations_default = {
     ed_plan_days: "Días mostrados",
     ed_plan_all_lists: "Todas las listas",
     plan_due_hint: "Está en el plan por su fecha de vencimiento: muévela o cambia la fecha.",
+    plan_preview_tip: "Se repite: una ronda posterior de esta tarea. Marca la primera abierta.",
     ed_plan_workdays: "Días laborables",
     new_entry_link: "Crear una nueva lista o un plan diario",
     ed_plan_list_missing: "Lista no disponible",
@@ -3349,6 +3358,7 @@ var ui_translations_default = {
     ed_plan_days: "Показываемые дни",
     ed_plan_all_lists: "Все списки",
     plan_due_hint: "В плане из-за срока выполнения: перенесите задачу или измените дату.",
+    plan_preview_tip: "Повторяется: более поздний круг этой задачи. Отмечайте первый открытый.",
     ed_plan_workdays: "Рабочие дни",
     new_entry_link: "Создать новый список или план дня",
     ed_plan_list_missing: "Список недоступен",
@@ -3684,6 +3694,7 @@ var ui_translations_default = {
     ed_plan_days: "Zobrazené dny",
     ed_plan_all_lists: "Všechny seznamy",
     plan_due_hint: "Je v plánu kvůli termínu: přesuňte úkol nebo změňte datum.",
+    plan_preview_tip: "Opakuje se: pozdější kolo tohoto úkolu. Odškrtněte první otevřené.",
     ed_plan_workdays: "Pracovní dny",
     new_entry_link: "Vytvořit nový seznam nebo denní plán",
     ed_plan_list_missing: "Seznam není dostupný",
@@ -4019,6 +4030,7 @@ var ui_translations_default = {
     ed_plan_days: "Viste dage",
     ed_plan_all_lists: "Alle lister",
     plan_due_hint: "Står i planen på grund af forfaldsdatoen: flyt den, eller ændr datoen.",
+    plan_preview_tip: "Gentages: en senere runde af opgaven. Afkryds den første åbne.",
     ed_plan_workdays: "Arbejdsdage",
     new_entry_link: "Opret en ny liste eller dagsplan",
     ed_plan_list_missing: "Listen er ikke tilgængelig",
@@ -4354,6 +4366,7 @@ var ui_translations_default = {
     ed_plan_days: "Viste dager",
     ed_plan_all_lists: "Alle lister",
     plan_due_hint: "Står i planen på grunn av forfallsdatoen: flytt den, eller endre datoen.",
+    plan_preview_tip: "Gjentas: en senere runde av oppgaven. Kryss av den første åpne.",
     ed_plan_workdays: "Arbeidsdager",
     new_entry_link: "Opprett en ny liste eller dagsplan",
     ed_plan_list_missing: "Listen er ikke tilgjengelig",
@@ -4689,6 +4702,7 @@ var ui_translations_default = {
     ed_plan_days: "Näytettävät päivät",
     ed_plan_all_lists: "Kaikki listat",
     plan_due_hint: "On suunnitelmassa eräpäivänsä vuoksi: siirrä tehtävä tai muuta päivämäärää.",
+    plan_preview_tip: "Toistuu: tehtävän myöhempi kierros. Merkitse ensimmäinen avoin tehdyksi.",
     ed_plan_workdays: "Työpäivät",
     new_entry_link: "Luo uusi lista tai päiväsuunnitelma",
     ed_plan_list_missing: "Lista ei ole käytettävissä",
@@ -5024,6 +5038,7 @@ var ui_translations_default = {
     ed_plan_days: "Megjelenített napok",
     ed_plan_all_lists: "Minden lista",
     plan_due_hint: "A határideje miatt van a tervben: helyezd át, vagy módosítsd a dátumot.",
+    plan_preview_tip: "Ismétlődik: a feladat egy későbbi köre. Az első nyitottat pipáld ki.",
     ed_plan_workdays: "Munkanapok",
     new_entry_link: "Új lista vagy napi terv létrehozása",
     ed_plan_list_missing: "A lista nem érhető el",
@@ -5359,6 +5374,7 @@ var ui_translations_default = {
     ed_plan_days: "Angezeigte Tage",
     ed_plan_all_lists: "Alle Listen",
     plan_due_hint: "Steht über das Fälligkeitsdatum im Plan: verschieben oder das Datum ändern.",
+    plan_preview_tip: "Wiederholt sich: eine spätere Runde dieser Aufgabe. Abgehakt wird die erste offene.",
     ed_plan_workdays: "Arbeitstage",
     new_entry_link: "Neue Liste oder neuen Tagesplan anlegen",
     ed_plan_list_missing: "Liste nicht verfügbar",
@@ -14030,7 +14046,8 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
   _buildPlanDay(day, isCurrent) {
     const plan = this._plan;
     const rows = day.items || [];
-    const done = rows.filter((r) => r.completed).length;
+    const work = rows.filter((r) => !r.preview || r.completed);
+    const done = work.filter((r) => r.completed).length;
     const opts = this._planTemplate || {};
     const headLine = [
       this._el("span", { className: "plan-day-name", textContent: this._planDayName(day.date, plan.today) })
@@ -14042,9 +14059,9 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
       headLine.push(this._el("span", { className: "plan-count", textContent: String(rows.length) }));
     } else if (opts.show_progress !== false) {
       const fill = this._el("div", { className: "plan-bar-fill" });
-      fill.style.width = rows.length ? `${Math.round(done / rows.length * 100)}%` : "0%";
+      fill.style.width = work.length ? `${Math.round(done / work.length * 100)}%` : "0%";
       headLine.push(this._el("div", { className: "plan-progress" }, [
-        this._el("span", { className: "plan-progress-text", textContent: this._t("progress", done, rows.length) }),
+        this._el("span", { className: "plan-progress-text", textContent: this._t("progress", done, work.length) }),
         this._el("div", { className: "plan-bar" }, [fill])
       ]));
     }
@@ -14133,6 +14150,14 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
   // One row of a day: a task of one of the plan's lists, with its place in
   // the day's order where a list has the checkbox.
   _buildPlanRow(row, number, showList, day) {
+    this._planBuildDay = day.date;
+    try {
+      return this._buildPlanRowOfDay(row, number, showList, day);
+    } finally {
+      this._planBuildDay = null;
+    }
+  }
+  _buildPlanRowOfDay(row, number, showList, day) {
     const colIdx = this._planColByEntry ? this._planColByEntry.get(row.entry_id) : void 0;
     const cs = colIdx !== void 0 ? this._columns[colIdx] : null;
     const task = cs ? (cs.tasks || []).find((t) => String(t.id) === String(row.task_id)) : null;
@@ -14140,11 +14165,15 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
     const done = !!row.completed;
     let className = `task plan-row plan-kind-${row.kind}`;
     if (done) className += " completed";
+    if (row.preview) className += " preview";
     if (!task) {
       const meta2 = listBadge ? [this._el("div", { className: "task-meta" }, [listBadge])] : [];
       return this._el("div", { className }, [
         this._el("div", { className: "task-main" }, [
-          this._el("span", { className: "plan-num" + (done ? " done" : ""), textContent: done ? "✓" : String(number) }),
+          this._el("span", {
+            className: "plan-num" + (done ? " done" : "") + (row.preview ? " preview" : ""),
+            textContent: done ? "✓" : row.preview ? "↻" : String(number)
+          }),
           this._el("div", { className: "task-content" }, [
             this._el("span", { className: "task-title", textContent: row.title }),
             ...meta2
@@ -14160,6 +14189,12 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
     const taskEl = this._el("div", { className, draggable: !done && !isEditing && !isExpanded });
     taskEl.dataset.taskId = task.id;
     taskEl.dataset.planEntry = row.entry_id;
+    taskEl.dataset.planFrom = day.date;
+    for (const type of ["pointerdown", "click", "dblclick", "focus", "input", "change", "keydown"]) {
+      taskEl.addEventListener(type, () => {
+        this._planEventDay = day.date;
+      }, true);
+    }
     const contentChildren = this._buildTaskContentChildren(task, colIdx, isEditing);
     const meta = this._buildTaskMetaBadges(task, col, cs, colIdx);
     if (listBadge) meta.unshift(listBadge);
@@ -14183,6 +14218,17 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
   }
   _buildPlanNumber(row, task, colIdx, number) {
     const done = !!row.completed;
+    if (row.preview && !done) {
+      const icon = document.createElement("ha-icon");
+      icon.setAttribute("icon", "mdi:repeat");
+      const btn2 = this._el("button", {
+        className: "plan-num preview",
+        title: this._t("plan_preview_tip"),
+        "aria-disabled": "true"
+      }, [icon]);
+      btn2.addEventListener("click", (e) => e.stopPropagation());
+      return btn2;
+    }
     const btn = this._el("button", { className: "plan-num" + (done ? " done" : ""), title: task.title });
     if (done) {
       const icon = document.createElement("ha-icon");
@@ -14305,14 +14351,22 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
       results
     ]);
   }
-  // The plan's lists that hold an open task not on *day* yet.
+  // Whether a task of the list *entryId* can be put on *day*: an open one,
+  // or a recurring one that is done and opens again by then (the plan's
+  // "waiting" says from which day on).
+  _planPlannable(entryId, task, day) {
+    if (!task.completed) return true;
+    const from = (this._plan && this._plan.waiting || {})[entryId]?.[String(task.id)];
+    return !!from && from <= day.date;
+  }
+  // The plan's lists that hold a task to plan that is not on *day* yet.
   _planCandidateLists(day) {
     const onDay = new Set((day.items || []).map((r) => `${r.entry_id}|${r.task_id}`));
     return (this._plan.sources || []).filter((src, i) => (this._columns[i] && this._columns[i].tasks || []).some(
-      (task) => !task.completed && !onDay.has(`${src.entry_id}|${task.id}`)
+      (task) => this._planPlannable(src.entry_id, task, day) && !onDay.has(`${src.entry_id}|${task.id}`)
     ));
   }
-  // Open tasks of the plan's lists that are not on *day* yet.
+  // Tasks of the plan's lists to plan that are not on *day* yet.
   _buildPlanCandidates(day, query, lists = /* @__PURE__ */ new Set()) {
     const onDay = new Set((day.items || []).map((r) => `${r.entry_id}|${r.task_id}`));
     const q = String(query || "").trim().toLowerCase();
@@ -14322,7 +14376,7 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
     sources.forEach((src, i) => {
       if (lists.size > 0 && !lists.has(src.entry_id)) return;
       for (const task of this._columns[i] && this._columns[i].tasks || []) {
-        if (task.completed || onDay.has(`${src.entry_id}|${task.id}`)) continue;
+        if (!this._planPlannable(src.entry_id, task, day) || onDay.has(`${src.entry_id}|${task.id}`)) continue;
         if (q && !String(task.title || "").toLowerCase().includes(q)) continue;
         found.push({ task, src });
       }
@@ -14360,6 +14414,7 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
     if (row.completed) return [];
     const plan = this._plan;
     const ref = { task_id: String(task.id), entry_id: row.entry_id };
+    const move = { ...ref, from_date: day.date };
     const others = (plan.horizon || []).filter((d) => d !== day.date);
     const next = (plan.horizon || [])[(plan.horizon || []).indexOf(day.date) + 1];
     const buttons = [];
@@ -14369,16 +14424,16 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
       buttons.push(btn);
     };
     if (next) {
-      button("plan-next-btn", `→ ${this._planDayName(next, plan.today)}`, () => this._planWrite("home_tasks/plan_task", { ...ref, date: next }));
+      button("plan-next-btn", `→ ${this._planDayName(next, plan.today)}`, () => this._planWrite("home_tasks/plan_task", { ...move, date: next }));
     }
     if (others.length > 1) {
       button("plan-move-btn", `→ ${this._t("plan_move_day")}`, async () => {
         const date = await this._planDayDialog(task, others, plan.today, this._t("move_task"));
-        if (date) this._planWrite("home_tasks/plan_task", { ...ref, date });
+        if (date) this._planWrite("home_tasks/plan_task", { ...move, date });
       });
     }
     if (row.kind === "planned") {
-      button("plan-remove-btn", this._t("plan_remove"), () => this._planWrite("home_tasks/unplan_task", { ...ref }));
+      button("plan-remove-btn", this._t("plan_remove"), () => this._planWrite("home_tasks/unplan_task", { ...ref, date: day.date }));
     } else {
       buttons.push(this._el("span", { className: "plan-due-hint", textContent: this._t("plan_due_hint") }));
     }
@@ -14407,7 +14462,9 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
     const date = list.dataset.planDate;
     const items = [...list.querySelectorAll(".task[data-task-id]")].map((n) => ({
       task_id: n.dataset.taskId,
-      entry_id: n.dataset.planEntry
+      entry_id: n.dataset.planEntry,
+      // A row from another day: a recurring task moves from there only.
+      ...n.dataset.planFrom && n.dataset.planFrom !== date ? { from_date: n.dataset.planFrom } : {}
     }));
     const day = (this._plan && this._plan.days || []).find((d) => d.date === date);
     const was = (day && day.items || []).map((r) => `${r.entry_id}|${r.task_id}`).join("\n");
@@ -14418,9 +14475,13 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
     await this._planWrite("home_tasks/set_plan_day", { date, items });
   }
   // ── TasksCardBase hooks ───────────────────────────────────────────────────
+  // A recurring task can be on several days, and each of its rows opens on
+  // its own. The day is the one of the row being built, else of the row an
+  // event last reached (see _buildPlanRow).
   _taskStateKey(taskId, colIdx) {
     const entryId = this._plan?.sources?.[colIdx]?.entry_id;
-    return JSON.stringify([entryId, String(taskId)]);
+    const day = this._planBuildDay || this._planEventDay || null;
+    return JSON.stringify([entryId, String(taskId), day]);
   }
   // The lists of the plan, as columns made from it - not columns of the
   // card's config.
@@ -14507,12 +14568,14 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
   }
   // A task can be on the plan twice (done today, open again tomorrow): the
   // row is the one of the list *colIdx*.
+  // A recurring task can be on several days: then it is the row of the day
+  // last touched.
   _findTaskRow(taskId, colIdx) {
     const src = this._plan?.sources?.[colIdx];
     if (!src) return null;
-    return this.shadowRoot.querySelector(
-      `.task[data-task-id="${CSS.escape(String(taskId))}"][data-plan-entry="${CSS.escape(String(src.entry_id))}"]`
-    );
+    const sel = `.task[data-task-id="${CSS.escape(String(taskId))}"][data-plan-entry="${CSS.escape(String(src.entry_id))}"]`;
+    const day = this._planBuildDay || this._planEventDay;
+    return day && this.shadowRoot.querySelector(`${sel}[data-plan-from="${CSS.escape(day)}"]`) || this.shadowRoot.querySelector(sel);
   }
   getCardSize() {
     const days = this._plan && this._plan.days || [];
@@ -14611,6 +14674,13 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
       .plan-num ha-icon { --mdc-icon-size: 16px; display: flex; }
       .plan-kind-overdue .plan-num:not(.done) { border-color: var(--todo-error); color: var(--todo-error); }
       .plan-kind-overdue button.plan-num:hover:not(:disabled) { background: var(--todo-error); }
+      /* A later round of a recurring task: it repeats here, nothing to tick. */
+      .plan-num.preview, .plan-kind-overdue .plan-num.preview {
+        border-style: dashed; border-color: var(--todo-secondary-text); color: var(--todo-secondary-text);
+        cursor: default;
+      }
+      button.plan-num.preview:hover { background: transparent; color: var(--todo-secondary-text); }
+      .plan-row.preview .task-title { color: var(--todo-secondary-text); }
       .plan-list-badge {
         font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap;
         background: rgba(var(--rgb-primary-text-color, 33, 33, 33), 0.08); color: var(--todo-secondary-text);

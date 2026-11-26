@@ -673,7 +673,7 @@ describe('day plan: changing the plan', () => {
     click(next);
     await settle();
     same(sent(calls, 'plan_task').at(-1), {
-      type: 'home_tasks/plan_task', task_id: 'C', entry_id: 'L1', date: WED, plan: 'P1',
+      type: 'home_tasks/plan_task', task_id: 'C', entry_id: 'L1', from_date: TUE, date: WED, plan: 'P1',
     });
   });
 
@@ -698,7 +698,7 @@ describe('day plan: changing the plan', () => {
     click(q(card, '.plan-next-btn'));
     await settle();
     same(sent(calls, 'plan_task').at(-1), {
-      type: 'home_tasks/plan_task', task_id: 'A', entry_id: 'L1', date: TUE, plan: 'P1',
+      type: 'home_tasks/plan_task', task_id: 'A', entry_id: 'L1', from_date: MON, date: TUE, plan: 'P1',
     });
   });
 
@@ -741,7 +741,7 @@ describe('day plan: changing the plan', () => {
     click(q(card, '.plan-remove-btn'));
     await settle();
     same(sent(calls, 'unplan_task').at(-1), {
-      type: 'home_tasks/unplan_task', task_id: 'A', entry_id: 'L1', plan: 'P1',
+      type: 'home_tasks/unplan_task', task_id: 'A', entry_id: 'L1', date: MON, plan: 'P1',
     });
   });
 
@@ -941,7 +941,7 @@ describe('day plan: dragging', () => {
           type: 'home_tasks/set_plan_day', date: destination === 'reorder' ? TUE : WED, plan: 'P1',
           items: destination === 'reorder'
             ? [{ task_id: 'E', entry_id: 'L2' }, { task_id: 'C', entry_id: 'L1' }]
-            : [{ task_id: 'C', entry_id: 'L1' }],
+            : [{ task_id: 'C', entry_id: 'L1', from_date: TUE }],
         });
         assert.equal(card._draggedTaskId, null);
         assert.equal(card._draggedTaskElement, null);
@@ -985,7 +985,7 @@ describe('day plan: dragging', () => {
         type: 'home_tasks/set_plan_day', date: MON, plan: 'P1',
         items: [
           { task_id: 'B', entry_id: 'L1' }, { task_id: 'A', entry_id: 'L1' },
-          { task_id: 'A', entry_id: 'L2' }, { task_id: 'C', entry_id: 'L1' },
+          { task_id: 'A', entry_id: 'L2', from_date: TUE }, { task_id: 'C', entry_id: 'L1' },
         ],
       });
     });
@@ -1009,7 +1009,7 @@ describe('day plan: dragging', () => {
     await settle();
     same(sent(calls, 'set_plan_day').at(-1), {
       type: 'home_tasks/set_plan_day', date: WED, plan: 'P1',
-      items: [{ task_id: 'A', entry_id: 'L2' }],
+      items: [{ task_id: 'A', entry_id: 'L2', from_date: TUE }],
     });
   });
 
@@ -1046,7 +1046,7 @@ describe('day plan: dragging', () => {
     card._finishDrag();
     await settle();
     same(sent(calls, 'set_plan_day').at(-1), {
-      type: 'home_tasks/set_plan_day', date: WED, plan: 'P1', items: [{ task_id: 'A', entry_id: 'L1' }],
+      type: 'home_tasks/set_plan_day', date: WED, plan: 'P1', items: [{ task_id: 'A', entry_id: 'L1', from_date: MON }],
     });
   });
 
@@ -1925,4 +1925,84 @@ describe('editor of the day plan card', () => {
     assert.deepEqual(active(), ['Home']);
   });
 
+});
+
+describe('day plan: recurring tasks on several days', () => {
+  // "Call back" (C) recurs. It is done today and opens again tomorrow:
+  // tomorrow's row is a preview, and it can be planned from tomorrow on.
+  async function recurring(mutate = null) {
+    return makeCard({}, (data) => {
+      Object.assign(data.tasks.L1[2], { recurrence_enabled: true, recurrence_unit: 'days', recurrence_value: 1 });
+      data.plan.waiting = { L1: { C: TUE } };
+      data.plan.days[1].items.push(row('C', 'L1', 'Work', 'Call back', { kind: 'due', preview: true }));
+      if (mutate) mutate(data);
+    });
+  }
+
+  test('a preview row shows that it repeats, and its number ticks nothing off', async () => {
+    const { card, calls } = await recurring();
+    const preview = day(card, TUE).querySelector('.plan-row[data-task-id="C"]');
+    assert.ok(preview.classList.contains('preview'));
+    const num = preview.querySelector('.plan-num');
+    assert.ok(num.classList.contains('preview'));
+    assert.equal(num.querySelector('ha-icon').getAttribute('icon'), 'mdi:repeat');
+    assert.match(num.title, /later round/);
+    click(num);
+    await settle();
+    assert.equal(sent(calls, 'update_task').length, 0);
+    assert.equal(sent(calls, 'untick_plan_task').length, 0);
+    assert.ok(!preview.classList.contains('is-expanded'), 'the number does not open the row either');
+  });
+
+  test('a preview on today is no work of the day', async () => {
+    const { card } = await recurring((data) => {
+      data.plan.days[0].items.push(row('F', 'L2', 'Home', 'Water plants', { preview: true }));
+    });
+    // Send offer and Write report open, Call back done; Water plants waits.
+    assert.match(text(day(card, MON).querySelector('.plan-progress-text')), /1\D+3/);
+  });
+
+  test('"Plan a task" offers a done recurring task from the day it opens again', async () => {
+    const { card } = await recurring();
+    const titlesOn = async (date) => {
+      click(day(card, date).querySelector('.plan-add-btn'));
+      await settle();
+      const found = qa(card, '.plan-candidate-title').map(text);
+      click(q(card, '.plan-add-close'));
+      await settle();
+      return found;
+    };
+    assert.ok(!(await titlesOn(MON)).includes('Call back'), 'done today');
+    assert.ok(!(await titlesOn(TUE)).includes('Call back'), 'already on tomorrow');
+    assert.ok((await titlesOn(WED)).includes('Call back'), 'can be planned for Wednesday');
+  });
+
+  test('the rows of one task open one at a time, each on its own day', async () => {
+    const { card } = await recurring((data) => {
+      data.tasks.L1[2].completed = false;
+      data.plan.waiting = {};
+      data.plan.days[0].items[2] = row('C', 'L1', 'Work', 'Call back');
+      data.plan.days[2].items = [row('C', 'L1', 'Work', 'Call back', { preview: true })];
+    });
+    click(day(card, WED).querySelector('.plan-row[data-task-id="C"] .task-content'));
+    await settle();
+    assert.ok(day(card, WED).querySelector('.plan-row[data-task-id="C"]').classList.contains('is-expanded'));
+    assert.ok(!day(card, MON).querySelector('.plan-row[data-task-id="C"]').classList.contains('is-expanded'));
+    assert.ok(!day(card, TUE).querySelector('.plan-row[data-task-id="C"]').classList.contains('is-expanded'));
+    assert.equal(qa(card, '.edit-title-input').length, 1);
+  });
+
+  test('moving and removing a row name the day it is on', async () => {
+    const { card, calls } = await recurring((data) => {
+      data.tasks.L1[2].completed = false;
+      data.plan.days[2].items = [row('C', 'L1', 'Work', 'Call back', { preview: true })];
+    });
+    click(day(card, WED).querySelector('.plan-row[data-task-id="C"] .task-content'));
+    await settle();
+    click(day(card, WED).querySelector('.plan-remove-btn'));
+    await settle();
+    same(sent(calls, 'unplan_task').at(-1), {
+      type: 'home_tasks/unplan_task', task_id: 'C', entry_id: 'L1', date: WED, plan: 'P1',
+    });
+  });
 });

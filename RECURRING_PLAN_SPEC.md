@@ -1,7 +1,7 @@
-# Home Tasks – Recurring tasks on the day plan, Spec v0.1
+# Home Tasks – Recurring tasks on the day plan, Spec v0.3
 
-Status: v0.2 · 2026-11-25 · decisions of §10 taken as proposed; not built.
-Extends `DAY_PLAN_SPEC.md` (v0.3).
+Status: v0.3 · 2026-11-25 · steps 1–4 and 6 of §9 built (see §11); step 5
+(coming occurrences as a plan setting) open. Extends `DAY_PLAN_SPEC.md` (v0.3).
 Trigger: user feedback on 3.0. A daily chore ("cat litter") cannot be planned
 for the coming days. Once it has been done today it cannot be planned for any
 day at all.
@@ -200,3 +200,49 @@ Taken as proposed (2026-11-25).
 | 4 | Plan a completed recurring task before it reopens? | Only on days from its reopen day on. |
 | 5 | Removable rows of coming occurrences (`skip`)? | Yes. The current round's due row stays move-only. |
 | 6 | `hours` series? | One row per day. |
+
+## 11. How it was built
+
+Steps 1–4 and 6, without the plan setting of step 5. Where it differs from
+the text above:
+
+- **No `occurrence_days` yet.** Only the plan setting needs it, so it comes
+  with step 5, and so do the `occurrence` key on rows and the removable rows
+  of coming occurrences. Built now: `is_recurring`, `round_day` (the day of
+  the current round) and `PlanView.plannable_from`. A completed round on a
+  linked list, or one without a due date, is worked out with
+  `_compute_next_reopen_target`, imported from `__init__.py` when needed.
+  Nothing moved to `store.py`.
+- **`plannable_from` is sent once per plan, not per task:** `get_plan` has
+  `waiting`, which maps list → task id → the first day the task can be
+  planned on. It covers completed recurring tasks only, since open ones can
+  be planned on any day.
+- A `skip` item is stored with `auto: true`, so every rule that leaves auto
+  items alone (carry-over, unplanning, days off) leaves it alone too. Writes
+  carry the day's skips along (`kept_items`). Naming the task on that day
+  again drops its skip.
+- A recurring task's row on its due day can be moved (that writes a skip)
+  but not removed: `unplan_task` with a date refuses a due or overdue row.
+  It refuses a planned row too when the day would still show the task
+  through its due date, e.g. a row planned ahead that is overdue on its day
+  now. Removing never writes a skip; only moving does.
+- A skip counts only while the task recurs. Once its series ends or its
+  recurrence is switched off, its due day shows it again as for any task.
+- A skip is no reference to the day: following a linked list does not take
+  one as evidence that the task was done today.
+- A recurring task that was moved off its due day by an older version has no
+  skip there, so it shows on its due day again.
+- Ticking a recurring task off in its list (not on the plan) counts as done
+  today when it was due today, even if it is also planned on a later day. An
+  active row on a later day (with no row today) completes the current round.
+  That row then shows the next round as a preview and does not read as done.
+- Today's progress (card) and the plan's sensor (state and `total`) leave
+  preview rows out: they are not work for today.
+- The card keys an opened or edited row by its day as well: the day of the
+  row being built, else the day of the row an event last reached. `_findTaskRow`
+  prefers the row of that day.
+- While its list has not answered yet, a preview row shows "↻" in place of
+  its number.
+- Tests: `tests/integration/test_plan_recurring.py`, one WebSocket test in
+  `test_plan_ws.py`, and "day plan: recurring tasks on several days" in
+  `tests-js/test_day_plan.mjs`.

@@ -164,6 +164,28 @@ async def test_plan_task_and_unplan_task(hass: HomeAssistant, plan, store, ws) -
     assert titles(await _today(hass, date=TUE)) == []
 
 
+async def test_a_recurring_task_on_several_days(
+    hass: HomeAssistant, plan, store, mock_config_entry, ws
+) -> None:
+    """The card moves and removes one row of it, and finds it in "Plan a
+    task" while it is done, from the day it opens again."""
+    daily = await _task(store, "Cat litter", due_date=MON)
+    await store.async_update_task(daily, recurrence_enabled=True, recurrence_unit="days", recurrence_value=1)
+    await ws("plan_task", task_id=daily, date=TUE)
+    await ws("plan_task", task_id=daily, date="2026-11-18")
+    await ws("plan_task", task_id=daily, date="2026-11-19", from_date=TUE)
+    assert await ws("unplan_task", task_id=daily, date="2026-11-18") == {}
+    days = (await ws("get_plan", days=4))["days"]
+    assert [[row["title"] for row in day["items"]] for day in days] == [
+        ["Cat litter"], [], [], ["Cat litter"],
+    ]
+    assert [row["preview"] for day in days for row in day["items"]] == [False, True]
+    assert (await ws("get_plan"))["waiting"] == {}
+
+    await _call(hass, "complete_task", entry_id=mock_config_entry.entry_id, task_id=daily)
+    assert (await ws("get_plan"))["waiting"] == {mock_config_entry.entry_id: {daily: TUE}}
+
+
 async def test_set_plan_day_takes_the_order_of_a_drag(hass: HomeAssistant, plan, store, ws) -> None:
     a, b, c = [await _task(store, name) for name in "ABC"]
     for task_id in (a, b, c):
