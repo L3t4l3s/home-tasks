@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from .image_library import async_get_image_library
 from .image_queue import PLACEHOLDER_IMAGE_URLS, async_get_image_queue
-from .const import DOMAIN, MAX_ASSIGNEES_PER_TASK, MAX_IMAGE_URL_LENGTH, MAX_REORDER_IDS, MAX_RECURRENCE_VALUE, MAX_REOPEN_LEAD_MINUTES, MAX_REMINDER_OFFSET_MINUTES, MAX_REMINDERS_PER_TASK, MAX_SUB_TASKS_PER_TASK, MAX_TAG_CATALOG, MAX_TAGS_PER_TASK, MAX_TITLE_LENGTH, RECURRENCE_FIELDS, TODO_SORT_MODES, VALID_RECURRENCE_ANCHORS, VALID_RECURRENCE_UNITS
+from .const import DOMAIN, MAX_ASSIGNEES_PER_TASK, MAX_IMAGE_URL_LENGTH, MAX_REORDER_IDS, MAX_RECURRENCE_VALUE, MAX_REOPEN_LEAD_MINUTES, MAX_REMINDER_OFFSET_MINUTES, MAX_REMINDERS_PER_TASK, MAX_SUB_TASKS_PER_TASK, MAX_TAG_CATALOG, MAX_TAGS_PER_TASK, MAX_TITLE_LENGTH, PRIORITY_LEVELS, RECURRENCE_FIELDS, TODO_SORT_MODES, VALID_RECURRENCE_ANCHORS, VALID_RECURRENCE_UNITS
 from .overlay_store import ExternalTaskOverlayStore, OVERLAY_FIELDS, _empty_overlay
 from .store import (
     person_of_user,
@@ -229,7 +229,7 @@ async def ws_get_tasks(hass, connection, msg):
         vol.Optional("due_time"): _val_time,
         vol.Optional("reminders"): _val_reminders,
         vol.Optional("tags"): vol.All(list, vol.Length(max=MAX_TAGS_PER_TASK)),
-        vol.Optional("priority"): vol.Any(vol.In([1, 2, 3]), None),
+        vol.Optional("priority"): vol.Any(vol.In(list(PRIORITY_LEVELS)), None),
         vol.Optional("section_id"): vol.Any(_val_id, None),
         vol.Optional("notes"): vol.All(str, vol.Length(max=5000)),
     }
@@ -422,7 +422,7 @@ async def ws_get_defaults(hass, connection, msg):
         vol.Optional("assignees"): vol.All(list, vol.Length(max=MAX_ASSIGNEES_PER_TASK), [str]),
         vol.Optional("reminders"): _val_reminders,
         vol.Optional("tags"): vol.All(list, vol.Length(max=MAX_TAGS_PER_TASK)),
-        vol.Optional("priority"): vol.Any(vol.In([1, 2, 3]), None),
+        vol.Optional("priority"): vol.Any(vol.In(list(PRIORITY_LEVELS)), None),
         vol.Optional("section_id"): vol.Any(_val_id, None),
         vol.Optional("tag_catalog"): vol.All(list, vol.Length(max=MAX_TAG_CATALOG)),
         vol.Optional("recurrence_reopen_lead"): vol.All(
@@ -466,7 +466,7 @@ async def ws_set_defaults(hass, connection, msg):
         vol.Optional("due_date"): _val_date,
         vol.Optional("due_time"): _val_time,
         vol.Optional("reminders"): _val_reminders,
-        vol.Optional("priority"): vol.Any(vol.In([1, 2, 3]), None),
+        vol.Optional("priority"): vol.Any(vol.In(list(PRIORITY_LEVELS)), None),
         vol.Optional("recurrence_value"): vol.All(int, vol.Range(min=1, max=MAX_RECURRENCE_VALUE)),
         vol.Optional("recurrence_unit"): vol.Any(vol.In(list(VALID_RECURRENCE_UNITS)), None),
         vol.Optional("recurrence_enabled"): bool,
@@ -1446,7 +1446,7 @@ async def ws_get_external_tasks(hass, connection, msg):
         vol.Required("type"): "home_tasks/update_external_overlay",
         vol.Required("entity_id"): _val_entity_id,
         vol.Required("task_uid"): _val_task_uid,
-        vol.Optional("priority"): vol.Any(vol.In([1, 2, 3]), None),
+        vol.Optional("priority"): vol.Any(vol.In(list(PRIORITY_LEVELS)), None),
         vol.Optional("due_time"): _val_time,
         vol.Optional("assigned_person"): vol.Any(str, None),
         vol.Optional("assigned_persons"): vol.All(list, vol.Length(max=MAX_ASSIGNEES_PER_TASK), [str]),
@@ -1860,7 +1860,7 @@ async def async_create_external_task(
         vol.Optional("notes"): vol.All(str, vol.Length(max=5000)),
         vol.Optional("due_date"): _val_date,
         vol.Optional("due_time"): _val_time,
-        vol.Optional("priority"): vol.Any(vol.In([1, 2, 3]), None),
+        vol.Optional("priority"): vol.Any(vol.In(list(PRIORITY_LEVELS)), None),
         vol.Optional("tags"): vol.All(list, vol.Length(max=MAX_TAGS_PER_TASK)),
         vol.Optional("assigned_person"): vol.Any(str, None),
         vol.Optional("assigned_persons"): vol.All(list, vol.Length(max=MAX_ASSIGNEES_PER_TASK), [str]),
@@ -2117,7 +2117,7 @@ async def ws_duplicate_external_task(hass, connection, msg):
         vol.Optional("notes"): vol.All(str, vol.Length(max=5000)),
         vol.Optional("due_date"): _val_date,
         vol.Optional("due_time"): _val_time,
-        vol.Optional("priority"): vol.Any(vol.In([1, 2, 3]), None),
+        vol.Optional("priority"): vol.Any(vol.In(list(PRIORITY_LEVELS)), None),
         vol.Optional("tags"): vol.All(list, vol.Length(max=MAX_TAGS_PER_TASK)),
         vol.Optional("assigned_person"): vol.Any(str, None),
         vol.Optional("assigned_persons"): vol.All(list, vol.Length(max=MAX_ASSIGNEES_PER_TASK), [str]),

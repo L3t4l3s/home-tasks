@@ -82,6 +82,9 @@ var ui_translations_default = {
     pri_high: "High",
     pri_medium: "Medium",
     pri_low: "Low",
+    pri_urgent: "Urgent",
+    pri_critical: "Critical",
+    ed_five_priorities: "Five priority levels (adds urgent and critical)",
     rec_hourly: "Hourly",
     rec_daily: "Daily",
     rec_weekly: "Weekly",
@@ -446,6 +449,9 @@ var ui_translations_default = {
     pri_high: "Hoog",
     pri_medium: "Middel",
     pri_low: "Laag",
+    pri_urgent: "Dringend",
+    pri_critical: "Kritiek",
+    ed_five_priorities: "Vijf prioriteitsniveaus (met dringend en kritiek)",
     ed_show_priority: "Prioriteiten",
     rec_hourly: "Uurlijks",
     rec_daily: "Dagelijks",
@@ -776,6 +782,9 @@ var ui_translations_default = {
     pri_high: "Alta",
     pri_medium: "Media",
     pri_low: "Bassa",
+    pri_urgent: "Urgente",
+    pri_critical: "Critica",
+    ed_five_priorities: "Cinque livelli di priorità (aggiunge urgente e critica)",
     ed_show_priority: "Priorità",
     rec_hourly: "Oraria",
     rec_daily: "Giornaliera",
@@ -1106,6 +1115,9 @@ var ui_translations_default = {
     pri_high: "Wysoki",
     pri_medium: "Średnij",
     pri_low: "Niski",
+    pri_urgent: "Pilny",
+    pri_critical: "Krytyczny",
+    ed_five_priorities: "Pięć poziomów priorytetu (dodaje pilny i krytyczny)",
     ed_show_priority: "Priorytety",
     rec_hourly: "Co godz.",
     rec_daily: "Codziennie",
@@ -1436,6 +1448,9 @@ var ui_translations_default = {
     pri_high: "Hög",
     pri_medium: "Medel",
     pri_low: "Låg",
+    pri_urgent: "Brådskande",
+    pri_critical: "Kritisk",
+    ed_five_priorities: "Fem prioritetsnivåer (lägger till brådskande och kritisk)",
     ed_show_priority: "Prioriteter",
     rec_hourly: "Varje timme",
     rec_daily: "Dagligen",
@@ -1766,6 +1781,9 @@ var ui_translations_default = {
     pri_high: "Haute",
     pri_medium: "Moyenne",
     pri_low: "Basse",
+    pri_urgent: "Urgente",
+    pri_critical: "Critique",
+    ed_five_priorities: "Cinq niveaux de priorité (ajoute urgente et critique)",
     ed_show_priority: "Priorités",
     rec_hourly: "Horaire",
     rec_daily: "Quotidien",
@@ -2096,6 +2114,9 @@ var ui_translations_default = {
     pri_high: "Alta",
     pri_medium: "Média",
     pri_low: "Baixa",
+    pri_urgent: "Urgente",
+    pri_critical: "Crítica",
+    ed_five_priorities: "Cinco níveis de prioridade (adiciona urgente e crítica)",
     ed_show_priority: "Prioridades",
     rec_hourly: "Por hora",
     rec_daily: "Diário",
@@ -2426,6 +2447,9 @@ var ui_translations_default = {
     pri_high: "Alta",
     pri_medium: "Média",
     pri_low: "Baixa",
+    pri_urgent: "Urgente",
+    pri_critical: "Crítica",
+    ed_five_priorities: "Cinco níveis de prioridade (adiciona urgente e crítica)",
     ed_show_priority: "Prioridades",
     rec_hourly: "Por hora",
     rec_daily: "Diário",
@@ -2756,6 +2780,9 @@ var ui_translations_default = {
     pri_high: "Alta",
     pri_medium: "Media",
     pri_low: "Baja",
+    pri_urgent: "Urgente",
+    pri_critical: "Crítica",
+    ed_five_priorities: "Cinco niveles de prioridad (añade urgente y crítica)",
     ed_show_priority: "Prioridades",
     rec_hourly: "Por hora",
     rec_daily: "Diaria",
@@ -3086,6 +3113,9 @@ var ui_translations_default = {
     pri_high: "Высокий",
     pri_medium: "Средний",
     pri_low: "Низкий",
+    pri_urgent: "Срочный",
+    pri_critical: "Критический",
+    ed_five_priorities: "Пять уровней приоритета (добавляет срочный и критический)",
     ed_show_priority: "Приоритеты",
     rec_hourly: "Ежечасно",
     rec_daily: "Ежедневно",
@@ -3416,6 +3446,9 @@ var ui_translations_default = {
     pri_high: "Vysoká",
     pri_medium: "Střední",
     pri_low: "Nízká",
+    pri_urgent: "Naléhavá",
+    pri_critical: "Kritická",
+    ed_five_priorities: "Pět úrovní priority (přidá naléhavou a kritickou)",
     ed_show_priority: "Priority",
     rec_hourly: "Hodinově",
     rec_daily: "Denně",
@@ -3746,6 +3779,9 @@ var ui_translations_default = {
     pri_high: "Høj",
     pri_medium: "Mellem",
     pri_low: "Lav",
+    pri_urgent: "Haster",
+    pri_critical: "Kritisk",
+    ed_five_priorities: "Fem prioritetsniveauer (tilføjer haster og kritisk)",
     ed_show_priority: "Prioriteter",
     rec_hourly: "Hver time",
     rec_daily: "Dagligt",
@@ -4076,6 +4112,9 @@ var ui_translations_default = {
     pri_high: "Høy",
     pri_medium: "Middels",
     pri_low: "Lav",
+    pri_urgent: "Haster",
+    pri_critical: "Kritisk",
+    ed_five_priorities: "Fem prioritetsnivåer (legger til haster og kritisk)",
     ed_show_priority: "Prioriteter",
     rec_hourly: "Hver time",
     rec_daily: "Daglig",
@@ -4406,6 +4445,9 @@ var ui_translations_default = {
     pri_high: "Korkea",
     pri_medium: "Keskitaso",
     pri_low: "Matala",
+    pri_urgent: "Kiireellinen",
+    pri_critical: "Kriittinen",
+    ed_five_priorities: "Viisi prioriteettitasoa (lisää kiireellisen ja kriittisen)",
     ed_show_priority: "Prioriteetit",
     rec_hourly: "Tunneittain",
     rec_daily: "Päivittäin",
@@ -4736,6 +4778,9 @@ var ui_translations_default = {
     pri_high: "Magas",
     pri_medium: "Közepes",
     pri_low: "Alacsony",
+    pri_urgent: "Sürgős",
+    pri_critical: "Kritikus",
+    ed_five_priorities: "Öt prioritási szint (sürgős és kritikus hozzáadása)",
     ed_show_priority: "Prioritások",
     rec_hourly: "Óránként",
     rec_daily: "Naponta",
@@ -5033,6 +5078,9 @@ var ui_translations_default = {
     pri_high: "Hoch",
     pri_medium: "Mittel",
     pri_low: "Niedrig",
+    pri_urgent: "Dringend",
+    pri_critical: "Kritisch",
+    ed_five_priorities: "Fünf Prioritätsstufen (mit dringend und kritisch)",
     ed_show_priority: "Prioritäten",
     rec_hourly: "Stündl.",
     rec_daily: "Täglich",
@@ -7944,10 +7992,16 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
     return meta;
   }
   _priorityLabel(priority) {
-    return { 1: this._t("pri_low"), 2: this._t("pri_medium"), 3: this._t("pri_high") }[priority];
+    return {
+      1: this._t("pri_low"),
+      2: this._t("pri_medium"),
+      3: this._t("pri_high"),
+      4: this._t("pri_urgent"),
+      5: this._t("pri_critical")
+    }[priority];
   }
   _buildPriorityBadge(task) {
-    const priClass = { 1: "pri-low", 2: "pri-medium", 3: "pri-high" };
+    const priClass = { 1: "pri-low", 2: "pri-medium", 3: "pri-high", 4: "pri-urgent", 5: "pri-critical" };
     return this._el("span", {
       className: `priority-badge ${priClass[task.priority] || ""}`,
       textContent: this._priorityLabel(task.priority)
@@ -8612,7 +8666,10 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
   _buildPrioritySection(task, colIdx) {
     const currentPriority = task.priority || null;
     const priorityBtnRow = this._el("div", { className: "priority-btn-row" });
-    for (const [val, key] of [[1, "pri_low"], [2, "pri_medium"], [3, "pri_high"]]) {
+    const fiveLevels = this._sourceCol(colIdx)?.five_priorities === true || currentPriority > 3;
+    const levels = [[1, "pri_low"], [2, "pri_medium"], [3, "pri_high"]];
+    if (fiveLevels) levels.push([4, "pri_urgent"], [5, "pri_critical"]);
+    for (const [val, key] of levels) {
       const btn = this._el("button", {
         className: `priority-btn pri-${val}${currentPriority === val ? " active" : ""}`,
         textContent: this._t(key)
@@ -10370,7 +10427,7 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
   _formatHistoryValue(v, field) {
     if (v == null) return "–";
     if (field === "priority") {
-      return [this._t("pri_low"), this._t("pri_medium"), this._t("pri_high")][v - 1] || String(v);
+      return this._priorityLabel(v) || String(v);
     }
     if (field === "assigned_person") {
       return this._hass?.states?.[v]?.attributes?.friendly_name || v;
@@ -11126,6 +11183,8 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
       }
       .priority-badge.pri-high { background: rgba(244, 67, 54, 0.15); color: var(--todo-error, #f44336); }
       .priority-badge.pri-medium { background: rgba(255, 152, 0, 0.15); color: var(--warning-color, #ff9800); }
+      .priority-badge.pri-urgent { background: rgba(244, 67, 54, 0.3); color: var(--todo-error, #f44336); font-weight: 700; }
+      .priority-badge.pri-critical { background: var(--todo-error, #f44336); color: #fff; font-weight: 700; }
       .priority-badge.pri-low { background: rgba(3, 169, 244, 0.15); color: var(--info-color, #03a9f4); }
       .priority-btn-row { display: flex; gap: 6px; }
       .assignee-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -11159,6 +11218,8 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
         color: var(--todo-secondary-text); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
       }
       .priority-btn.pri-3.active { background: rgba(244, 67, 54, 0.2); color: var(--todo-error, #f44336); border-color: var(--todo-error, #f44336); }
+      .priority-btn.pri-5.active { background: var(--todo-error, #f44336); color: #fff; border-color: var(--todo-error, #f44336); }
+      .priority-btn.pri-4.active { background: rgba(244, 67, 54, 0.35); color: var(--todo-error, #f44336); border-color: var(--todo-error, #f44336); font-weight: 700; }
       .priority-btn.pri-2.active { background: rgba(255, 152, 0, 0.2); color: var(--warning-color, #ff9800); border-color: var(--warning-color, #ff9800); }
       .priority-btn.pri-1.active { background: rgba(3, 169, 244, 0.2); color: var(--info-color, #03a9f4); border-color: var(--info-color, #03a9f4); }
       .recurrence-badge {
@@ -15424,7 +15485,11 @@ var HomeTasksCardEditor = class extends EditorBase {
       peopleField.querySelector(".group-label").appendChild(savedFlash);
       kids.push(peopleField);
       const prioritySelect = this._el("select", { className: "editor-native-select" });
-      for (const [value, labelKey] of [["", "ed_default_none"], ["1", "pri_low"], ["2", "pri_medium"], ["3", "pri_high"]]) {
+      const priorityOptions = [["", "ed_default_none"], ["1", "pri_low"], ["2", "pri_medium"], ["3", "pri_high"]];
+      if (col.five_priorities === true || (defaults.priority ?? 0) > 3) {
+        priorityOptions.push(["4", "pri_urgent"], ["5", "pri_critical"]);
+      }
+      for (const [value, labelKey] of priorityOptions) {
         const opt = this._el("option", { value, textContent: this._t(labelKey) });
         if (String(defaults.priority ?? "") === value) opt.selected = true;
         prioritySelect.appendChild(opt);
@@ -15999,6 +16064,7 @@ var HomeTasksCardEditor = class extends EditorBase {
       makeSection("defaults", "mdi:account-check-outline", "ed_sec_defaults", [
         sortField,
         makeToggle("overdue-first", "ed_overdue_first", "overdue_first", false),
+        makeToggle("five-priorities", "ed_five_priorities", "five_priorities", false),
         ...col.list_id && !col.entity_id ? [this._buildTodoSortField(col)] : [],
         // Defaults live with the list, native or external, so they apply
         // however the task is created - card, voice, service or todo entity.
