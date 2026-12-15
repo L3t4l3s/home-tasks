@@ -52,6 +52,12 @@ MAX_REOPEN_LEAD_MINUTES = 365 * 24 * 60
 # other order would put a moved item straight back.
 TODO_SORT_MODES = ("manual", "due", "priority", "title", "person")
 
+# Task priority. 1 (low), 2 (medium) and 3 (high) are the original three
+# levels and keep their meaning; 4 (urgent) and 5 (critical) extend the scale
+# upwards, so stored data and sorting (higher = more important) stay valid.
+# Whether the card offers 4 and 5 is a per-column option (five_priorities).
+PRIORITY_LEVELS = (1, 2, 3, 4, 5)
+
 VALID_MONTH_PATTERNS = ("day_of_month", "nth_weekday")
 VALID_NTH_WEEK = (1, 2, 3, 4, "last")
 # What a late completion counts the next occurrence from: the moment the task

@@ -85,7 +85,7 @@ Already using **Todoist, Google Tasks, Nextcloud, Bring** or another to-do app? 
 ### Tasks
 
 - **Due date and time**, with overdue highlighting
-- **Priority** — low, medium, high
+- **Priority** — low, medium, high; optionally urgent and critical (card editor → *Defaults* → *Five priority levels*)
 - **Several assignees** — any Home Assistant person
 - **Tags**, **notes** and **sub-tasks** with a progress bar
 - **Reminders** — up to 5 per task, as Home Assistant events
@@ -389,6 +389,7 @@ Each entry in `columns` of the list card accepts the following options.
 | `tile_size` | `medium` | Tiles view: `small` (80px), `compact` (100px), `medium` ("Normal", the built-in size: 140px), `large` (200px), or a minimum tile width in px (60–400). `compact: true` does not change it |
 | `default_filter` | `all` | Initial filter: `all`, `open`, `done`, or `due_soon` |
 | `default_sort` | `manual` | Initial sort: `manual`, `due`, `priority`, `title`, or `person` |
+| `five_priorities` | `false` | Offer two more priority levels, 4 (urgent) and 5 (critical), next to low/medium/high (1-3). Existing tasks keep their level; the services and the WebSocket API always accept 1-5. Todoist-linked lists map 4 and 5 to Todoist's top level |
 | `overdue_first` | `false` | Open overdue tasks lead the list — oldest due date first — whatever the sort; completed tasks stay at the bottom. Works within each section. With manual sort, an overdue task stays on top even when dragged; the position you drag it to applies once it's no longer overdue |
 | `compact` | `false` | Compact mode for denser task rows |
 | `auto_delete_completed` | `false` | Automatically delete completed tasks |

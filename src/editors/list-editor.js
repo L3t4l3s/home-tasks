@@ -409,7 +409,11 @@ export class HomeTasksCardEditor extends EditorBase {
       kids.push(peopleField);
 
       const prioritySelect = this._el("select", { className: "editor-native-select" });
-      for (const [value, labelKey] of [["", "ed_default_none"], ["1", "pri_low"], ["2", "pri_medium"], ["3", "pri_high"]]) {
+      const priorityOptions = [["", "ed_default_none"], ["1", "pri_low"], ["2", "pri_medium"], ["3", "pri_high"]];
+      if (col.five_priorities === true || (defaults.priority ?? 0) > 3) {
+        priorityOptions.push(["4", "pri_urgent"], ["5", "pri_critical"]);
+      }
+      for (const [value, labelKey] of priorityOptions) {
         const opt = this._el("option", { value, textContent: this._t(labelKey) });
         if (String(defaults.priority ?? "") === value) opt.selected = true;
         prioritySelect.appendChild(opt);
@@ -1074,6 +1078,7 @@ export class HomeTasksCardEditor extends EditorBase {
       makeSection("defaults", "mdi:account-check-outline", "ed_sec_defaults", [
         sortField,
         makeToggle("overdue-first", "ed_overdue_first", "overdue_first", false),
+        makeToggle("five-priorities", "ed_five_priorities", "five_priorities", false),
         ...(col.list_id && !col.entity_id ? [this._buildTodoSortField(col)] : []),
         // Defaults live with the list, native or external, so they apply
         // however the task is created - card, voice, service or todo entity.

@@ -350,7 +350,7 @@ class HomeTasksCalendarEntity(_BaseHomeTasksCalendar):
         meta: list[str] = []
         pri = task.get("priority")
         if pri:
-            label = {1: text["pri_low"], 2: text["pri_medium"], 3: text["pri_high"]}.get(pri, str(pri))
+            label = {1: text["pri_low"], 2: text["pri_medium"], 3: text["pri_high"], 4: text["pri_urgent"], 5: text["pri_critical"]}.get(pri, str(pri))
             meta.append(f"⚡ {text['priority']}: {label}")
 
         people = task_assignees(task)

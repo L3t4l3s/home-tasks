@@ -212,8 +212,12 @@ class ProviderCapabilities:
 # ---------------------------------------------------------------------------
 
 def priority_to_todoist(home_tasks_priority: int | None) -> int:
-    """Convert Home Tasks priority (1-3 or None) to Todoist (1-4)."""
-    return (home_tasks_priority or 0) + 1
+    """Convert Home Tasks priority (1-5 or None) to Todoist (1-4).
+
+    Todoist has four levels, so Home Tasks 4 (urgent) and 5 (critical) both
+    land on Todoist's top level (the clamp is lossy on the way out).
+    """
+    return min((home_tasks_priority or 0) + 1, 4)
 
 
 def priority_from_todoist(todoist_priority: int) -> int | None:

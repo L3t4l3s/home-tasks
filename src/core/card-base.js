@@ -2114,11 +2114,14 @@ export class TasksCardBase extends HTMLElement {
   }
 
   _priorityLabel(priority) {
-    return { 1: this._t("pri_low"), 2: this._t("pri_medium"), 3: this._t("pri_high") }[priority];
+    return {
+      1: this._t("pri_low"), 2: this._t("pri_medium"), 3: this._t("pri_high"),
+      4: this._t("pri_urgent"), 5: this._t("pri_critical"),
+    }[priority];
   }
 
   _buildPriorityBadge(task) {
-    const priClass = { 1: "pri-low", 2: "pri-medium", 3: "pri-high" };
+    const priClass = { 1: "pri-low", 2: "pri-medium", 3: "pri-high", 4: "pri-urgent", 5: "pri-critical" };
     return this._el("span", {
       className: `priority-badge ${priClass[task.priority] || ""}`,
       textContent: this._priorityLabel(task.priority),
@@ -2849,7 +2852,12 @@ export class TasksCardBase extends HTMLElement {
   _buildPrioritySection(task, colIdx) {
     const currentPriority = task.priority || null;
     const priorityBtnRow = this._el("div", { className: "priority-btn-row" });
-    for (const [val, key] of [[1, "pri_low"], [2, "pri_medium"], [3, "pri_high"]]) {
+    // Urgent and critical (4, 5) are opt-in per column (five_priorities). A
+    // task that already has one keeps showing it, so it can be seen and changed.
+    const fiveLevels = this._sourceCol(colIdx)?.five_priorities === true || currentPriority > 3;
+    const levels = [[1, "pri_low"], [2, "pri_medium"], [3, "pri_high"]];
+    if (fiveLevels) levels.push([4, "pri_urgent"], [5, "pri_critical"]);
+    for (const [val, key] of levels) {
       const btn = this._el("button", {
         className: `priority-btn pri-${val}${currentPriority === val ? " active" : ""}`,
         textContent: this._t(key),
@@ -4894,7 +4902,7 @@ export class TasksCardBase extends HTMLElement {
   _formatHistoryValue(v, field) {
     if (v == null) return "\u2013";
     if (field === "priority") {
-      return [this._t("pri_low"), this._t("pri_medium"), this._t("pri_high")][v - 1] || String(v);
+      return this._priorityLabel(v) || String(v);
     }
     if (field === "assigned_person") {
       return this._hass?.states?.[v]?.attributes?.friendly_name || v;
@@ -5733,6 +5741,8 @@ export class TasksCardBase extends HTMLElement {
       }
       .priority-badge.pri-high { background: rgba(244, 67, 54, 0.15); color: var(--todo-error, #f44336); }
       .priority-badge.pri-medium { background: rgba(255, 152, 0, 0.15); color: var(--warning-color, #ff9800); }
+      .priority-badge.pri-urgent { background: rgba(244, 67, 54, 0.3); color: var(--todo-error, #f44336); font-weight: 700; }
+      .priority-badge.pri-critical { background: var(--todo-error, #f44336); color: #fff; font-weight: 700; }
       .priority-badge.pri-low { background: rgba(3, 169, 244, 0.15); color: var(--info-color, #03a9f4); }
       .priority-btn-row { display: flex; gap: 6px; }
       .assignee-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -5766,6 +5776,8 @@ export class TasksCardBase extends HTMLElement {
         color: var(--todo-secondary-text); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
       }
       .priority-btn.pri-3.active { background: rgba(244, 67, 54, 0.2); color: var(--todo-error, #f44336); border-color: var(--todo-error, #f44336); }
+      .priority-btn.pri-5.active { background: var(--todo-error, #f44336); color: #fff; border-color: var(--todo-error, #f44336); }
+      .priority-btn.pri-4.active { background: rgba(244, 67, 54, 0.35); color: var(--todo-error, #f44336); border-color: var(--todo-error, #f44336); font-weight: 700; }
       .priority-btn.pri-2.active { background: rgba(255, 152, 0, 0.2); color: var(--warning-color, #ff9800); border-color: var(--warning-color, #ff9800); }
       .priority-btn.pri-1.active { background: rgba(3, 169, 244, 0.2); color: var(--info-color, #03a9f4); border-color: var(--info-color, #03a9f4); }
       .recurrence-badge {
