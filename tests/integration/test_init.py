@@ -3011,6 +3011,18 @@ def test_late_completion_from_completion_is_the_default() -> None:
     assert _local_target(task, _local_dt(2026, 1, 8)) == (2026, 1, 10)
 
 
+@pytest.mark.parametrize(
+    ("completion_day", "expected_day"), [(24, 3), (28, 7), (30, 9)]
+)
+def test_ten_day_interval_uses_actual_completion_date(
+    completion_day: int, expected_day: int
+) -> None:
+    task = _every("days", 10, due_date="2026-12-28", recurrence_anchor="completion")
+    assert _local_target(task, _local_dt(2026, 12, completion_day)) == (
+        2027, 1, expected_day
+    )
+
+
 def test_from_due_every_2_days_keeps_its_rhythm() -> None:
     """Due Mon, ticked Thu: the series is Mon/Wed/Fri, so the next one is Fri."""
     task = _every("days", 2, due_date="2026-01-05", recurrence_anchor="due")

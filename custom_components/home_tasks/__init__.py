@@ -1212,7 +1212,7 @@ def _compute_next_reopen_target(task: dict, completed_at: datetime) -> datetime 
         * weeks  + recurrence_weekdays      → next matching weekday in N-week window
         * months + recurrence_month_pattern → day-of-month or nth-weekday-of-month
         * years  + recurrence_anniversary   → fixed MM-DD anchor
-    recurrence_anchor picks what a late completion counts from: "completion"
+    recurrence_anchor picks what an interval counts from: "completion"
     (default, "Ab Erledigung") or "due" ("Ab Fälligkeit") — see
     _is_due_anchored.
     Returns None if recurrence is not configured or end conditions are met.
@@ -1260,21 +1260,11 @@ def _compute_next_reopen_target(task: dict, completed_at: datetime) -> datetime 
     local_completed = completed_at.astimezone(dt_util.DEFAULT_TIME_ZONE)
     today = local_completed.date()
 
-    # For date-based intervals (days/weeks/months/years), the user's intent is
-    # "advance the due_date to the next occurrence" — anchored at the existing
-    # due_date, NOT at the moment of completion.  This makes early completions
-    # (complete today's task at 09:00 when it's due 14:00) advance to tomorrow,
-    # not stay on today.
-    #
-    # Late completions (overdue task) depend on the anchor:
-    #   * "Ab Erledigung": anchor at local_completed, so the next occurrence
-    #     counts from the day the task was actually done.
-    #   * "Ab Fälligkeit" and fixed calendar patterns: the series stays on
-    #     its due-date grid; _catch_up_occurrence lands on the first
-    #     occurrence on or after today.
+    # Completion-based intervals start on the local day the task was done.
+    # Due-based and fixed calendar schedules keep their existing grid.
     due_anchor = None
     due_date_str = task.get("due_date")
-    if due_date_str:
+    if due_date_str and _is_due_anchored(task, unit):
         try:
             due_d = date.fromisoformat(due_date_str)
             due_anchor = local_completed.replace(
@@ -1286,7 +1276,7 @@ def _compute_next_reopen_target(task: dict, completed_at: datetime) -> datetime 
 
     if due_anchor is not None and due_anchor.date() >= today:
         target_local = _advance_one_occurrence(task, due_anchor, unit, value)
-    elif due_anchor is not None and _is_due_anchored(task, unit):
+    elif due_anchor is not None:
         target_local = _catch_up_occurrence(task, due_anchor, today, unit, value)
     else:
         target_local = _advance_one_occurrence(task, local_completed, unit, value)
