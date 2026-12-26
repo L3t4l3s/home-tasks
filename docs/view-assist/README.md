@@ -263,8 +263,10 @@ off, which is worth having on a screen that gets walked past.
 The views, the blueprints and the fallback behaviour are covered by the test
 suite — the add-by-voice blueprint runs end to end through Assist there, in
 English and German, and the reminders blueprint against Home Tasks' real
-events, with View Assist's actions checked against its own schemas — and the card was checked in a browser at 800×480 and
-1280×800. They have
-**not** been run on physical View Assist hardware yet — if you try them,
-feedback on [issue #18](https://github.com/L3t4l3s/home-tasks/issues/18) is very
-welcome.
+events, with View Assist's actions checked against its own schemas — and the
+card was checked in a browser at 800×480 and 1280×800.
+
+On real hardware, a user runs Home Tasks with View Assist on a Lenovo
+ThinkSmart View and reports that it works well. The blueprints have **not**
+been confirmed on a physical satellite yet — if you try them, feedback on
+[issue #18](https://github.com/L3t4l3s/home-tasks/issues/18) is very welcome.
