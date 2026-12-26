@@ -1042,7 +1042,17 @@ export class HomeTasksCardEditor extends EditorBase {
           ),
         this._el("div", { className: "toggle-grid" }, [
           makeToggle("compact", "ed_compact", "compact", false),
+          ...(col.view_mode !== "tiles"
+            ? [(() => {
+              const toggle = makeToggle("hide-empty-sections", "ed_hide_empty_sections", "hide_empty_sections", false);
+              toggle.style.gridColumn = "1 / -1";
+              return toggle;
+            })()]
+            : []),
         ]),
+        ...(col.view_mode !== "tiles"
+          ? [this._el("div", { className: "hint", textContent: this._t("ed_hide_empty_sections_hint") })]
+          : []),
         this._el("div", { className: "field" }, [(() => {
           // max_height (px): 0 / empty = unlimited. Caps the task body only.
           // (Editor is its own class — don't reach for HomeTasksCard helpers here.)

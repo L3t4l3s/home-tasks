@@ -125,6 +125,39 @@ async def test_ws_delete_task(hass: HomeAssistant, hass_ws_client, mock_config_e
     assert all(t["id"] != task["id"] for t in store.tasks)
 
 
+async def test_ws_delete_completed_tasks(hass: HomeAssistant, hass_ws_client, mock_config_entry, store) -> None:
+    """delete_completed_tasks removes only listed completed one-off tasks."""
+    open_task = await store.async_add_task("Open")
+    done_one = await store.async_add_task("Done one")
+    done_two = await store.async_add_task("Done two")
+    done_unlisted = await store.async_add_task("Done unlisted")
+    recurring = await store.async_add_task("Recurring done")
+    for task in (done_one, done_two, done_unlisted):
+        await store.async_update_task(task["id"], completed=True)
+    await store.async_update_task(
+        recurring["id"], due_date="2026-10-24",
+        recurrence_enabled=True, recurrence_unit="weeks", recurrence_value=1,
+    )
+    await store.async_update_task(recurring["id"], completed=True)
+
+    client = await hass_ws_client(hass)
+    await client.send_json({
+        "id": 54,
+        "type": "home_tasks/delete_completed_tasks",
+        "list_id": mock_config_entry.entry_id,
+        "task_ids": [open_task["id"], done_one["id"], done_two["id"], recurring["id"]],
+    })
+    msg = await client.receive_json()
+    assert msg["success"] is True
+    assert set(msg["result"]["deleted"]) == {done_one["id"], done_two["id"]}
+    ids = {t["id"] for t in store.tasks}
+    assert open_task["id"] in ids
+    assert done_unlisted["id"] in ids
+    assert recurring["id"] in ids
+    assert done_one["id"] not in ids
+    assert done_two["id"] not in ids
+
+
 async def test_ws_add_and_delete_sub_task(
     hass: HomeAssistant, hass_ws_client, mock_config_entry, store
 ) -> None:

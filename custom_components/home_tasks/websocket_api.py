@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from .image_library import async_get_image_library
 from .image_queue import PLACEHOLDER_IMAGE_URLS, async_get_image_queue
-from .const import DOMAIN, MAX_ASSIGNEES_PER_TASK, MAX_IMAGE_URL_LENGTH, MAX_REORDER_IDS, MAX_RECURRENCE_VALUE, MAX_REOPEN_LEAD_MINUTES, MAX_REMINDER_OFFSET_MINUTES, MAX_REMINDERS_PER_TASK, MAX_SUB_TASKS_PER_TASK, MAX_TAG_CATALOG, MAX_TAGS_PER_TASK, MAX_TITLE_LENGTH, PRIORITY_LEVELS, RECURRENCE_FIELDS, TODO_SORT_MODES, VALID_RECURRENCE_ANCHORS, VALID_RECURRENCE_UNITS
+from .const import DOMAIN, MAX_ASSIGNEES_PER_TASK, MAX_IMAGE_URL_LENGTH, MAX_REORDER_IDS, MAX_RECURRENCE_VALUE, MAX_REOPEN_LEAD_MINUTES, MAX_REMINDER_OFFSET_MINUTES, MAX_REMINDERS_PER_TASK, MAX_SUB_TASKS_PER_TASK, MAX_TAG_CATALOG, MAX_TAGS_PER_TASK, MAX_TASKS_PER_LIST, MAX_TITLE_LENGTH, PRIORITY_LEVELS, RECURRENCE_FIELDS, TODO_SORT_MODES, VALID_RECURRENCE_ANCHORS, VALID_RECURRENCE_UNITS
 from .overlay_store import ExternalTaskOverlayStore, OVERLAY_FIELDS, _empty_overlay
 from .store import (
     person_of_user,
@@ -60,6 +60,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_add_task)
     websocket_api.async_register_command(hass, ws_update_task)
     websocket_api.async_register_command(hass, ws_delete_task)
+    websocket_api.async_register_command(hass, ws_delete_completed_tasks)
     websocket_api.async_register_command(hass, ws_duplicate_task)
     websocket_api.async_register_command(hass, ws_reorder_tasks)
     websocket_api.async_register_command(hass, ws_add_sub_task)
@@ -562,6 +563,24 @@ async def ws_delete_task(hass, connection, msg):
         store = _get_store(hass, msg["list_id"])
         await store.async_delete_task(msg["task_id"])
         connection.send_result(msg["id"])
+    except Exception as err:
+        _handle_error(connection, msg["id"], err)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "home_tasks/delete_completed_tasks",
+        vol.Required("list_id"): _val_id,
+        vol.Required("task_ids"): vol.All([_val_id], vol.Length(min=1, max=MAX_TASKS_PER_LIST)),
+    }
+)
+@websocket_api.async_response
+async def ws_delete_completed_tasks(hass, connection, msg):
+    """Delete the given completed one-off tasks; recurring ones stay to reopen."""
+    try:
+        store = _get_store(hass, msg["list_id"])
+        deleted = await store.async_delete_completed_tasks(msg["task_ids"])
+        connection.send_result(msg["id"], {"deleted": deleted})
     except Exception as err:
         _handle_error(connection, msg["id"], err)
 
