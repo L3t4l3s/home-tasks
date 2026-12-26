@@ -754,6 +754,44 @@ class TodoistAdapter(ProviderAdapter):
                 return c.id
         return None
 
+    def _assignee_info(self, assignee_id: str | None) -> dict | None:
+        """Who a task is assigned to in Todoist, for the merge with what
+        Home Tasks keeps (issue #95). None when that cannot be told: the
+        project's collaborators were not read, the project is not shared, or
+        the assignee matches no person here.
+
+        ``person``: the person the Todoist assignee is, by name - the way
+        persons are matched to collaborators on a write. ``synced``: the
+        persons that are collaborators, the ones Todoist could hold.
+        """
+        # A project that is not shared has no assignees in Todoist: it drops
+        # them silently. What Home Tasks keeps is all there is then.
+        if not self._collaborators_read or len(self._collaborators) < 2:
+            return None
+        by_collaborator: dict[str, list[str]] = {}
+        for state in self._hass.states.async_all("person"):
+            collaborator = self._match_person_to_collaborator(state.entity_id)
+            if collaborator:
+                by_collaborator.setdefault(collaborator, []).append(state.entity_id)
+        person = None
+        if assignee_id:
+            candidates = by_collaborator.get(assignee_id) or []
+            if not candidates:
+                return None  # somebody Home Assistant has no person for
+            name = next(
+                (c.name.lower().strip() for c in self._collaborators if c.id == assignee_id), "",
+            )
+            # The person whose name is the collaborator's, else the first.
+            person = next(
+                (
+                    p for p in candidates
+                    if (self._hass.states.get(p).attributes.get("friendly_name") or "").lower().strip() == name
+                ),
+                candidates[0],
+            )
+        synced = sorted({p for people in by_collaborator.values() for p in people})
+        return {"person": person, "synced": synced}
+
     # -- Recurrence mapping -------------------------------------------------
 
     @staticmethod
@@ -1256,6 +1294,7 @@ class TodoistAdapter(ProviderAdapter):
                 "order": task.order,
                 "sub_items": sub_items,
                 "reminders": reminders,
+                **({"assignee": info} if (info := self._assignee_info(task.assignee_id)) else {}),
                 **recurrence,
             })
 
@@ -1342,13 +1381,14 @@ class TodoistAdapter(ProviderAdapter):
             if due_params:
                 api_fields.update(due_params)
 
-        # Assignee: API accepts assignee_id on write (visible in Todoist app)
-        # but never returns it on read — so we ALSO store in overlay.
+        # Assignee: Todoist holds one, written as assignee_id and read back as
+        # responsible_uid. The overlay keeps all of them (issue #75).
         if "assigned_person" in fields:
             if fields["assigned_person"]:
                 collab_id = self._match_person_to_collaborator(fields["assigned_person"])
-                if collab_id:
-                    api_fields["assignee_id"] = collab_id
+                # Somebody Todoist does not know: Todoist cannot hold them,
+                # so it holds nobody - not the one assigned before.
+                api_fields["assignee_id"] = collab_id or None
             else:
                 # Unassign: explicitly clear assignee in Todoist
                 api_fields["assignee_id"] = None

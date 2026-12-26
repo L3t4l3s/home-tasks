@@ -1183,6 +1183,24 @@ def _merge_tasks_with_overlays(
     return tasks
 
 
+def _assignees_with_provider(people: list[str], provider: dict | None) -> dict:
+    """A linked task's assignees: what the overlay keeps, with the provider's
+    own assignee over it (issue #95).
+
+    A provider like Todoist holds one assignee and only the persons it knows
+    (*provider*: ``person``, ``synced`` - see TodoistAdapter._assignee_info).
+    Its assignee leads the list; one changed there replaces the overlay's
+    first one, if Todoist could have held that one. Unassigned there, that
+    one goes. People Todoist cannot hold stay as they were.
+    """
+    if provider is not None:
+        person = provider.get("person")
+        replaced = people[0] if people and people[0] in set(provider.get("synced") or ()) else None
+        rest = [p for p in people if p != person and p != replaced]
+        people = ([person] if person else []) + rest
+    return {"assigned_person": people[0] if people else None, "assigned_persons": people}
+
+
 def _merge_tasks_with_adapter_data(
     adapter_items: list[dict],
     overlay_store: ExternalTaskOverlayStore,
@@ -1236,8 +1254,7 @@ def _merge_tasks_with_adapter_data(
             "tags": item.get("labels", []),
             "due_time": item.get("due_time") or overlay.get("due_time"),
             "sub_items": item.get("sub_items", []),
-            "assigned_person": overlay.get("assigned_person"),
-            "assigned_persons": task_assignees(overlay),
+            **_assignees_with_provider(task_assignees(overlay), item.get("assignee")),
             # Recurrence (from adapter if synced, else overlay)
             "recurrence_enabled": item.get("recurrence_enabled", overlay.get("recurrence_enabled", False)),
             "recurrence_type": item.get("recurrence_type", overlay.get("recurrence_type", "interval")),

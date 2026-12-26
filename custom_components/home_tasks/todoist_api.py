@@ -107,7 +107,12 @@ class TodoistTask:
             priority=data.get("priority", 1),
             labels=data.get("labels") or [],
             due=TodoistDue.from_dict(data.get("due")),
-            assignee_id=str(data["assignee_id"]) if data.get("assignee_id") else None,
+            # api/v1 names the assignee "responsible_uid" (REST v2 said
+            # "assignee_id"); writes still take "assignee_id" (issue #95).
+            assignee_id=(
+                str(data.get("responsible_uid") or data["assignee_id"])
+                if data.get("responsible_uid") or data.get("assignee_id") else None
+            ),
             is_completed=bool(completed),
             is_deleted=bool(data.get("is_deleted", False)),
         )
