@@ -1533,11 +1533,18 @@ def _schedule_reminders(hass: HomeAssistant, entry_id: str, task: dict) -> None:
             continue  # already past — silent miss
 
         @callback
-        def _fire_reminder(_now, _task=task, _offset=offset):
+        def _fire_reminder(_now, _task=task, _offset=offset, _due=due_dt):
             key = f"{_task['id']}_r{_offset}"
             hass.data.get(DATA_REMINDER_TIMERS, {}).pop(key, None)
+            # The task as it is now, not as it was when the timer was armed:
+            # it may have been ticked off since - in a linked list's own app,
+            # where nothing here hears of it in time (issue #94).
+            current = _current_task(hass, entry_id, _task)
+            if current is None or not _reminder_still_due(current, _due):
+                _LOGGER.debug("Reminder for task %s (offset %d min) skipped: done or moved", _task["id"], _offset)
+                return
             event_data = {
-                **_build_event_data(hass, entry_id, _task),
+                **_build_event_data(hass, entry_id, current),
                 "reminder_offset_minutes": _offset,
             }
             hass.bus.async_fire(f"{DOMAIN}_task_reminder", event_data)
@@ -1550,6 +1557,43 @@ def _schedule_reminders(hass: HomeAssistant, entry_id: str, task: dict) -> None:
             "Scheduled reminder for task %s (offset %d min) in %.0f s",
             task_id, offset, delay,
         )
+
+
+def _current_task(hass: HomeAssistant, entry_id: str, task: dict) -> dict | None:
+    """*task* as its list holds it now, or None when it is gone.
+
+    A linked list is read from its provider. When that cannot be read, the
+    task as it was is all there is: a reminder rather comes than not.
+    """
+    store = hass.data.get(DOMAIN, {}).get(entry_id)
+    if isinstance(store, HomeTasksStore):
+        try:
+            return store.get_task(task["id"])
+        except ValueError:
+            return None
+    if isinstance(store, ExternalTaskOverlayStore):
+        try:
+            fresh = _build_external_task(hass, entry_id, store.entity_id, task["id"])
+        except Exception:  # noqa: BLE001
+            fresh = None
+        return {**task, **fresh} if fresh else task
+    return task
+
+
+def _reminder_still_due(task: dict, due_dt: datetime) -> bool:
+    """Whether a reminder armed for the due moment *due_dt* still belongs to
+    *task* as it is now.
+
+    Not when the due moment moved: the change armed timers of its own. Not
+    when the task is done - except a recurring one whose due date has moved
+    on to its next round at completion (native lists): that round is still
+    to come. A linked list keeps the due date of the round that was done.
+    """
+    if _compute_due_datetime(task) != due_dt:
+        return False
+    if task.get("completed"):
+        return bool(task.get("recurrence_enabled")) and task.get("pre_advance_due_date") is not None
+    return True
 
 
 def _cancel_reminders(hass: HomeAssistant, task_id: str) -> None:
