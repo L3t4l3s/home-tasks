@@ -70,6 +70,9 @@ export class HomeTasksCard extends TasksCardBase {
         if (this._columns[i].filter === "due_soon" && col.show_due_soon_filter !== true) {
           this._columns[i].filter = "all";
         }
+        if (this._columns[i].filter === "overdue" && col.show_overdue_filter !== true) {
+          this._columns[i].filter = "all";
+        }
         this._columns[i].tagFilters = new Set();
         this._columns[i].personFilters = new Set();
       }
@@ -696,8 +699,9 @@ export class HomeTasksCard extends TasksCardBase {
     // Due-Soon filter is still meaningful (it filters open tasks by upcoming
     // due date). When both are on, keep a slimmed-down row with just All +
     // Due Soon so the user can still toggle between "everything" and
-    // "due soon only".
-    const hideFilters = (col.auto_delete_completed === true && col.show_due_soon_filter !== true) || col.show_filters === false;
+    // "due soon only". The same holds for the Overdue filter.
+    const dateFilter = col.show_due_soon_filter === true || col.show_overdue_filter === true;
+    const hideFilters = (col.auto_delete_completed === true && !dateFilter) || col.show_filters === false;
 
     const header = this._buildColumnHeader(col, colIdx, completedCount, totalCount);
     const addTask = this._buildColumnAddTask(cs, colIdx);
@@ -1384,6 +1388,7 @@ export class HomeTasksCard extends TasksCardBase {
     const col = this._config.columns[colIdx];
     const autoDelete = col.auto_delete_completed === true;
     const dueSoonEnabled = col.show_due_soon_filter === true;
+    const overdueEnabled = col.show_overdue_filter === true;
     const children = [];
 
     if (hideFilters) {
@@ -1408,6 +1413,9 @@ export class HomeTasksCard extends TasksCardBase {
       }
       if (dueSoonEnabled) {
         children.push(this._buildFilterBtn(this._t("filter_due_soon"), "due_soon", colIdx));
+      }
+      if (overdueEnabled) {
+        children.push(this._buildFilterBtn(this._t("filter_overdue"), "overdue", colIdx));
       }
       children.push(this._el("div", { className: "filter-spacer" }));
       if (sortBtnWrapper) children.push(sortBtnWrapper);

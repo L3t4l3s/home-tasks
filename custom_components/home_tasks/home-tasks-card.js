@@ -52,7 +52,9 @@ var ui_translations_default = {
     filter_open: "Open",
     filter_done: "Done",
     filter_due_soon: "Due Soon",
+    filter_overdue: "Overdue",
     ed_show_due_soon_filter: "Due soon filter",
+    ed_show_overdue_filter: "Overdue filter",
     ed_due_soon_days: "Days ahead",
     ed_hide_overdue: "Hide overdue",
     progress: "{0} of {1} done",
@@ -427,7 +429,9 @@ var ui_translations_default = {
     filter_open: "Open",
     filter_done: "Klaar",
     filter_due_soon: "Binnenkort",
+    filter_overdue: "Verlopen",
     ed_show_due_soon_filter: "Binnenkort-filter",
+    ed_show_overdue_filter: "Verlopen-filter",
     ed_due_soon_days: "Dagen vooruit",
     ed_hide_overdue: "Verlopen verbergen",
     progress: "{0} van {1} klaar",
@@ -768,7 +772,9 @@ var ui_translations_default = {
     filter_open: "Aperte",
     filter_done: "Completate",
     filter_due_soon: "In scadenza",
+    filter_overdue: "Scadute",
     ed_show_due_soon_filter: "Filtro in scadenza",
+    ed_show_overdue_filter: "Filtro scadute",
     ed_due_soon_days: "Giorni avanti",
     ed_hide_overdue: "Nascondi scadute",
     progress: "{0} di {1} completate",
@@ -1109,7 +1115,9 @@ var ui_translations_default = {
     filter_open: "Otwarte",
     filter_done: "Ukończone",
     filter_due_soon: "Wkrótce",
+    filter_overdue: "Zaległe",
     ed_show_due_soon_filter: "Filtr wkrótce",
+    ed_show_overdue_filter: "Filtr zaległe",
     ed_due_soon_days: "Dni naprzód",
     ed_hide_overdue: "Ukryj zaległe",
     progress: "{0} z {1} ukończono",
@@ -1450,7 +1458,9 @@ var ui_translations_default = {
     filter_open: "Öppna",
     filter_done: "Klara",
     filter_due_soon: "Snart",
+    filter_overdue: "Försenade",
     ed_show_due_soon_filter: "Snart-filter",
+    ed_show_overdue_filter: "Försenade-filter",
     ed_due_soon_days: "Dagar framåt",
     ed_hide_overdue: "Dölj försenade",
     progress: "{0} av {1} klara",
@@ -1791,7 +1801,9 @@ var ui_translations_default = {
     filter_open: "Ouvertes",
     filter_done: "Terminées",
     filter_due_soon: "Bientôt",
+    filter_overdue: "En retard",
     ed_show_due_soon_filter: "Filtre bientôt",
+    ed_show_overdue_filter: "Filtre en retard",
     ed_due_soon_days: "Jours à venir",
     ed_hide_overdue: "Masquer en retard",
     progress: "{0} sur {1} terminées",
@@ -2132,7 +2144,9 @@ var ui_translations_default = {
     filter_open: "Abertas",
     filter_done: "Concluídas",
     filter_due_soon: "Em breve",
+    filter_overdue: "Atrasadas",
     ed_show_due_soon_filter: "Filtro em breve",
+    ed_show_overdue_filter: "Filtro atrasadas",
     ed_due_soon_days: "Dias à frente",
     ed_hide_overdue: "Ocultar atrasadas",
     progress: "{0} de {1} concluídas",
@@ -2473,7 +2487,9 @@ var ui_translations_default = {
     filter_open: "Abertas",
     filter_done: "Concluídas",
     filter_due_soon: "Em breve",
+    filter_overdue: "Atrasadas",
     ed_show_due_soon_filter: "Filtro em breve",
+    ed_show_overdue_filter: "Filtro atrasadas",
     ed_due_soon_days: "Dias à frente",
     ed_hide_overdue: "Ocultar atrasadas",
     progress: "{0} de {1} concluídas",
@@ -2814,7 +2830,9 @@ var ui_translations_default = {
     filter_open: "Abiertas",
     filter_done: "Completadas",
     filter_due_soon: "Próximamente",
+    filter_overdue: "Vencidas",
     ed_show_due_soon_filter: "Filtro próximo",
+    ed_show_overdue_filter: "Filtro vencidas",
     ed_due_soon_days: "Días adelante",
     ed_hide_overdue: "Ocultar vencidas",
     progress: "{0} de {1} completadas",
@@ -3155,7 +3173,9 @@ var ui_translations_default = {
     filter_open: "Открытые",
     filter_done: "Выполненные",
     filter_due_soon: "Скоро",
+    filter_overdue: "Просроченные",
     ed_show_due_soon_filter: "Фильтр скоро",
+    ed_show_overdue_filter: "Фильтр просроченных",
     ed_due_soon_days: "Дней вперёд",
     ed_hide_overdue: "Скрыть просроченные",
     progress: "{0} из {1} выполнено",
@@ -3496,7 +3516,9 @@ var ui_translations_default = {
     filter_open: "Otevřené",
     filter_done: "Dokončené",
     filter_due_soon: "Brzy",
+    filter_overdue: "Po termínu",
     ed_show_due_soon_filter: "Filtr brzy",
+    ed_show_overdue_filter: "Filtr po termínu",
     ed_due_soon_days: "Dnů dopředu",
     ed_hide_overdue: "Skrýt po termínu",
     progress: "{0} z {1} dokončeno",
@@ -3837,7 +3859,9 @@ var ui_translations_default = {
     filter_open: "Åbne",
     filter_done: "Færdige",
     filter_due_soon: "Snart",
+    filter_overdue: "Forfaldne",
     ed_show_due_soon_filter: "Snart-filter",
+    ed_show_overdue_filter: "Forfaldne-filter",
     ed_due_soon_days: "Dage frem",
     ed_hide_overdue: "Skjul forfaldne",
     progress: "{0} af {1} færdige",
@@ -4178,7 +4202,9 @@ var ui_translations_default = {
     filter_open: "Åpne",
     filter_done: "Ferdige",
     filter_due_soon: "Snart",
+    filter_overdue: "Forfalte",
     ed_show_due_soon_filter: "Snart-filter",
+    ed_show_overdue_filter: "Forfalte-filter",
     ed_due_soon_days: "Dager fremover",
     ed_hide_overdue: "Skjul forfalte",
     progress: "{0} av {1} ferdige",
@@ -4519,7 +4545,9 @@ var ui_translations_default = {
     filter_open: "Avoimet",
     filter_done: "Valmiit",
     filter_due_soon: "Pian",
+    filter_overdue: "Myöhässä",
     ed_show_due_soon_filter: "Pian-suodatin",
+    ed_show_overdue_filter: "Myöhässä-suodatin",
     ed_due_soon_days: "Päiviä eteenpäin",
     ed_hide_overdue: "Piilota myöhässä olevat",
     progress: "{0} / {1} valmis",
@@ -4860,7 +4888,9 @@ var ui_translations_default = {
     filter_open: "Nyitott",
     filter_done: "Kész",
     filter_due_soon: "Hamarosan",
+    filter_overdue: "Lejárt",
     ed_show_due_soon_filter: "Hamarosan szűrő",
+    ed_show_overdue_filter: "Lejárt szűrő",
     ed_due_soon_days: "Napok előre",
     ed_hide_overdue: "Lejártak elrejtése",
     progress: "{0} / {1} kész",
@@ -5168,7 +5198,9 @@ var ui_translations_default = {
     filter_open: "Offen",
     filter_done: "Erledigt",
     filter_due_soon: "Bald fällig",
+    filter_overdue: "Überfällig",
     ed_show_due_soon_filter: "Bald-fällig-Filter",
+    ed_show_overdue_filter: "Überfällig-Filter",
     ed_due_soon_days: "Tage voraus",
     ed_hide_overdue: "Überfällige ausblenden",
     progress: "{0} von {1} erledigt",
@@ -7200,6 +7232,9 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
         );
         break;
       }
+      case "overdue":
+        tasks = baseTasks.filter((t) => !t.completed && t.due_date && this._isDueDateOverdue(t.due_date));
+        break;
       default:
         tasks = baseTasks;
     }
@@ -12179,6 +12214,9 @@ var HomeTasksCard = class extends TasksCardBase {
         if (this._columns[i].filter === "due_soon" && col.show_due_soon_filter !== true) {
           this._columns[i].filter = "all";
         }
+        if (this._columns[i].filter === "overdue" && col.show_overdue_filter !== true) {
+          this._columns[i].filter = "all";
+        }
         this._columns[i].tagFilters = /* @__PURE__ */ new Set();
         this._columns[i].personFilters = /* @__PURE__ */ new Set();
       }
@@ -12754,7 +12792,8 @@ var HomeTasksCard = class extends TasksCardBase {
     const filteredTasks = this._filteredTasks(colIdx);
     const completedCount = this._getCompletedCount(colIdx);
     const totalCount = cs.tasks.length;
-    const hideFilters = col.auto_delete_completed === true && col.show_due_soon_filter !== true || col.show_filters === false;
+    const dateFilter = col.show_due_soon_filter === true || col.show_overdue_filter === true;
+    const hideFilters = col.auto_delete_completed === true && !dateFilter || col.show_filters === false;
     const header = this._buildColumnHeader(col, colIdx, completedCount, totalCount);
     const addTask = this._buildColumnAddTask(cs, colIdx);
     const sortBtnWrapper = col.show_sort !== false ? this._buildColumnSortControl(col, cs, colIdx) : null;
@@ -13383,6 +13422,7 @@ var HomeTasksCard = class extends TasksCardBase {
     const col = this._config.columns[colIdx];
     const autoDelete = col.auto_delete_completed === true;
     const dueSoonEnabled = col.show_due_soon_filter === true;
+    const overdueEnabled = col.show_overdue_filter === true;
     const children = [];
     if (hideFilters) {
       if (sortBtnWrapper && !sortInTagRow && !sortInPersonRow) {
@@ -13401,6 +13441,9 @@ var HomeTasksCard = class extends TasksCardBase {
       }
       if (dueSoonEnabled) {
         children.push(this._buildFilterBtn(this._t("filter_due_soon"), "due_soon", colIdx));
+      }
+      if (overdueEnabled) {
+        children.push(this._buildFilterBtn(this._t("filter_overdue"), "overdue", colIdx));
       }
       children.push(this._el("div", { className: "filter-spacer" }));
       if (sortBtnWrapper) children.push(sortBtnWrapper);
@@ -16037,6 +16080,9 @@ var HomeTasksCardEditor = class extends EditorBase {
     if (col.show_due_soon_filter === true) {
       filterOptions.push(["due_soon", "filter_due_soon"]);
     }
+    if (col.show_overdue_filter === true) {
+      filterOptions.push(["overdue", "filter_overdue"]);
+    }
     const filterField = makeSelect(
       "ed_default_filter",
       filterOptions,
@@ -16095,6 +16141,21 @@ var HomeTasksCardEditor = class extends EditorBase {
       });
       return this._el("div", { className: "toggle-row" }, [
         this._el("span", { className: "toggle-label", textContent: this._t("ed_show_due_soon_filter") }),
+        sw
+      ]);
+    })();
+    const overdueToggle = (() => {
+      const sw = document.createElement("ha-switch");
+      sw.checked = col.show_overdue_filter === true;
+      sw.setAttribute("aria-label", this._t("ed_show_overdue_filter"));
+      sw.addEventListener("change", () => {
+        const updates = { show_overdue_filter: sw.checked };
+        if (!sw.checked && col.default_filter === "overdue") updates.default_filter = "all";
+        updateCol(updates);
+        this._render();
+      });
+      return this._el("div", { className: "toggle-row" }, [
+        this._el("span", { className: "toggle-label", textContent: this._t("ed_show_overdue_filter") }),
         sw
       ]);
     })();
@@ -16263,6 +16324,7 @@ var HomeTasksCardEditor = class extends EditorBase {
         filterField,
         dueSoonToggle,
         ...dueSoonDetail,
+        overdueToggle,
         this._buildPersonChips(
           this._t("ed_preset_assignees"),
           // Linked lists can name people Home Assistant doesn't know (a

@@ -826,6 +826,9 @@ export class HomeTasksCardEditor extends EditorBase {
     if (col.show_due_soon_filter === true) {
       filterOptions.push(["due_soon", "filter_due_soon"]);
     }
+    if (col.show_overdue_filter === true) {
+      filterOptions.push(["overdue", "filter_overdue"]);
+    }
     const filterField = makeSelect(
       "ed_default_filter",
       filterOptions,
@@ -898,6 +901,25 @@ export class HomeTasksCardEditor extends EditorBase {
       });
       return this._el("div", { className: "toggle-row" }, [
         this._el("span", { className: "toggle-label", textContent: this._t("ed_show_due_soon_filter") }),
+        sw,
+      ]);
+    })();
+
+    // Overdue filter toggle (issue #97): the counterpart of hide-overdue.
+    // As the card's default filter, with the filters hidden, it makes a
+    // column of what is late and nothing else.
+    const overdueToggle = (() => {
+      const sw = document.createElement("ha-switch");
+      sw.checked = col.show_overdue_filter === true;
+      sw.setAttribute("aria-label", this._t("ed_show_overdue_filter"));
+      sw.addEventListener("change", () => {
+        const updates = { show_overdue_filter: sw.checked };
+        if (!sw.checked && col.default_filter === "overdue") updates.default_filter = "all";
+        updateCol(updates);
+        this._render();
+      });
+      return this._el("div", { className: "toggle-row" }, [
+        this._el("span", { className: "toggle-label", textContent: this._t("ed_show_overdue_filter") }),
         sw,
       ]);
     })();
@@ -1087,6 +1109,7 @@ export class HomeTasksCardEditor extends EditorBase {
         filterField,
         dueSoonToggle,
         ...dueSoonDetail,
+        overdueToggle,
         this._buildPersonChips(
           this._t("ed_preset_assignees"),
           // Linked lists can name people Home Assistant doesn't know (a

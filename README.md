@@ -393,7 +393,7 @@ Each entry in `columns` of the list card accepts the following options.
 | `list_columns` | `1` | List view: lay a list's tasks out in up to 4 columns (section headers stay full width, an opened task spans the row). Columns stay at least `list_column_min_width` wide (default 160px — two fit on a phone), so narrow screens fall back to fewer |
 | `list_column_min_width` | `160` | List view with `list_columns`: minimum column width in px (80–600) before the card drops to fewer columns |
 | `tile_size` | `medium` | Tiles view: `small` (80px), `compact` (100px), `medium` ("Normal", the built-in size: 140px), `large` (200px), or a minimum tile width in px (60–400). `compact: true` does not change it |
-| `default_filter` | `all` | Initial filter: `all`, `open`, `done`, or `due_soon` |
+| `default_filter` | `all` | Initial filter: `all`, `open`, `done`, `due_soon` or `overdue` (the last two need their filter button on) |
 | `default_sort` | `manual` | Initial sort: `manual`, `due`, `priority`, `title`, or `person` |
 | `five_priorities` | `false` | Offer two more priority levels, 4 (urgent) and 5 (critical), next to low/medium/high (1-3). Existing tasks keep their level; the services and the WebSocket API always accept 1-5. Todoist-linked lists map 4 and 5 to Todoist's top level |
 | `overdue_first` | `false` | Open overdue tasks lead the list — oldest due date first — whatever the sort; completed tasks stay at the bottom. Works within each section. With manual sort, an overdue task stays on top even when dragged; the position you drag it to applies once it's no longer overdue |
@@ -420,6 +420,7 @@ Each entry in `columns` of the list card accepts the following options.
 | `show_due_soon_filter` | `false` | Enable the "Due Soon" filter button |
 | `due_soon_days` | `7` | Days ahead for the "Due Soon" filter (0–90, 0 = due today only) |
 | `hide_overdue` | `false` | Hide overdue tasks in the "Due Soon" filter (overdue shown by default) |
+| `show_overdue_filter` | `false` | Enable the "Overdue" filter button: open tasks whose due date has passed. With `default_filter: overdue` and `show_filters: false`, a column shows only what is late — next to one with `due_soon_days: 0` and `hide_overdue` for today's tasks |
 | **Per-task fields** | | |
 | `show_images` | `false` | Show task images (tile background / list thumbnail) |
 | `auto_generate_image` | `false` | Auto-generate an image with AI when a task is created (needs `show_images` + a card-level `image_generation` entity). Works on native and external lists; on an external list the image follows once the provider has assigned the task its id |

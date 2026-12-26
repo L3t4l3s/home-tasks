@@ -788,6 +788,60 @@ describe('due soon filter', () => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// Overdue filter (issue #97)
+// ---------------------------------------------------------------------------
+
+describe('overdue filter', () => {
+  const TASKS = [
+    { id: 'T1', title: 'Overdue',      due_date: '2027-06-10', completed: false, sort_order: 0, sub_items: [] },
+    { id: 'T2', title: 'Today',        due_date: '2027-06-15', completed: false, sort_order: 1, sub_items: [] },
+    { id: 'T3', title: 'In 3 days',    due_date: '2027-06-18', completed: false, sort_order: 2, sub_items: [] },
+    { id: 'T4', title: 'No due',       due_date: null,         completed: false, sort_order: 3, sub_items: [] },
+    { id: 'T5', title: 'Late but done', due_date: '2027-06-01', completed: true, sort_order: 4, sub_items: [] },
+  ];
+
+  async function card(colExtra = {}) {
+    const { HomeTasksCard } = await loadCard({ force: true, frozenNow: '2027-06-15T12:00:00Z' });
+    const hass = makeRecordingHass({
+      'home_tasks/get_lists': { lists: [{ id: 'L1', name: 'Test' }] },
+      'home_tasks/get_tasks': { tasks: TASKS },
+    });
+    const c = new HomeTasksCard();
+    c.setConfig({ columns: [{ list_id: 'L1', ...colExtra }] });
+    c.hass = hass;
+    await flush(c);
+    return c;
+  }
+  const labels = (c) => [...c.shadowRoot.querySelectorAll('.filter-btn')].map((b) => b.textContent);
+  const titles = (c) => [...c.shadowRoot.querySelectorAll('.task')]
+    .map((el) => el.querySelector('.task-title')?.textContent?.trim());
+
+  test('no button unless switched on', async () => {
+    assert.ok(!labels(await card()).includes('Overdue'));
+    assert.ok(labels(await card({ show_overdue_filter: true })).includes('Overdue'));
+  });
+
+  test('shows the open tasks whose due date has passed, and nothing else', async () => {
+    const c = await card({ show_overdue_filter: true });
+    c._columns[0].filter = 'overdue';
+    c._render();
+    assert.deepEqual(titles(c), ['Overdue']);
+  });
+
+  test('as the default filter with the filters hidden: a column of what is late', async () => {
+    const c = await card({ show_overdue_filter: true, default_filter: 'overdue', show_filters: false });
+    assert.equal(c.shadowRoot.querySelectorAll('.filter-btn').length, 0);
+    assert.deepEqual(titles(c), ['Overdue']);
+  });
+
+  test('a default of overdue without its button falls back to all', async () => {
+    const c = await card({ default_filter: 'overdue' });
+    assert.equal(c._columns[0].filter, 'all');
+  });
+});
+
+
 describe('preset filters', () => {
   const TASKS = [
     { id: 'P1', title: 'Ben homework', assigned_person: 'Ben',  tags: ['School'],          completed: false, sort_order: 0, sub_items: [] },

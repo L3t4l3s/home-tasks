@@ -1084,6 +1084,11 @@ export class TasksCardBase extends HTMLElement {
         );
         break;
       }
+      case "overdue":
+        // Issue #97: what is late and nothing else - the card's usual
+        // meaning, as the red badge and the overdue sensor.
+        tasks = baseTasks.filter((t) => !t.completed && t.due_date && this._isDueDateOverdue(t.due_date));
+        break;
       default:
         tasks = baseTasks;
     }
