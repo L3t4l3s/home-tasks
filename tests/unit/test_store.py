@@ -120,7 +120,16 @@ async def test_update_invalid_priority(hass: HomeAssistant, store) -> None:
     """Priority values outside 1–3 raise ValueError."""
     task = await store.async_add_task("Important")
     with pytest.raises(ValueError, match="priority"):
-        await store.async_update_task(task["id"], priority=5)
+        await store.async_update_task(task["id"], priority=6)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
+async def test_priority_levels_one_to_five_are_valid(hass: HomeAssistant, store, level) -> None:
+    """1-3 keep their meaning; 4 (urgent) and 5 (critical) extend the scale."""
+    task = await store.async_add_task("Task", priority=level)
+    assert task["priority"] == level
+    cleared = await store.async_update_task(task["id"], priority=None)
+    assert cleared["priority"] is None
 
 
 async def test_update_invalid_recurrence_unit(hass: HomeAssistant, store) -> None:

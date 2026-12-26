@@ -55,11 +55,11 @@ add_task:
           multiline: true
     priority:
       name: Priority
-      description: 1 (low), 2 (medium) or 3 (high).
+      description: 1 (low), 2 (medium), 3 (high), 4 (urgent) or 5 (critical).
       selector:
         number:
           min: 1
-          max: 3
+          max: 5
     tags:
       name: Tags
       description: Comma-separated list of tags (e.g. "kitchen,daily").
@@ -402,11 +402,11 @@ update_task:
           domain: person
     priority:
       name: Priority
-      description: 1 (low), 2 (medium) or 3 (high).
+      description: 1 (low), 2 (medium), 3 (high), 4 (urgent) or 5 (critical).
       selector:
         number:
           min: 1
-          max: 3
+          max: 5
     tags:
       name: Tags
       description: Comma-separated list of tags — replaces the task's tags.

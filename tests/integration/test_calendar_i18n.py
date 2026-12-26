@@ -41,7 +41,7 @@ async def test_portuguese_calendar_metadata(hass: HomeAssistant, language: str):
     )
 
 
-@pytest.mark.parametrize("priority,label", [(1, "Baixa"), (2, "Média"), (3, "Alta"), (9, "9")])
+@pytest.mark.parametrize("priority,label", [(1, "Baixa"), (2, "Média"), (3, "Alta"), (4, "Urgente"), (5, "Crítica"), (9, "9")])
 async def test_priority_labels(hass: HomeAssistant, priority: int, label: str):
     hass.config.language = "pt-BR"
     assert HomeTasksCalendarEntity._build_description({"priority": priority}, hass) == f"⚡ Prioridade: {label}"

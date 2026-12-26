@@ -103,8 +103,8 @@ async def test_the_tools_translate_for_mcp(hass: HomeAssistant, plan) -> None:
     }
     update = schemas["update_task"]["properties"]
     assert update["priority"] == {
-        "anyOf": [{"type": "null"}, {"type": "integer", "minimum": 1, "maximum": 3}],
-        "description": "1 (low), 2 (medium), 3 (high), or null for none",
+        "anyOf": [{"type": "null"}, {"type": "integer", "minimum": 1, "maximum": 5}],
+        "description": "1 (low), 2 (medium), 3 (high), 4 (urgent), 5 (critical), or null for none",
     }
     assert update["tags"]["items"] == {"type": "string"}
     assert update["due_date"]["anyOf"] == [{"type": "null"}, {"type": "string"}]
@@ -329,7 +329,7 @@ async def test_update_task_needs_something_to_change(hass: HomeAssistant, plan, 
 async def test_a_wrong_value_is_turned_down(hass: HomeAssistant, plan, store) -> None:
     task_id = await _task(store, "Report")
     with pytest.raises(vol.Invalid):
-        await _tool(hass, plan, "update_task", task_id=task_id, priority=5)
+        await _tool(hass, plan, "update_task", task_id=task_id, priority=6)
     with pytest.raises((HomeAssistantError, vol.Invalid)):
         await _tool(hass, plan, "update_task", task_id=task_id, due_date="next week")
     assert store.get_task(task_id)["due_date"] is None

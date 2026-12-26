@@ -38,6 +38,10 @@ class TestPriorityMapping:
     def test_to_todoist_high(self):
         assert priority_to_todoist(3) == 4
 
+    def test_to_todoist_urgent_and_critical_clamp_to_top(self):
+        assert priority_to_todoist(4) == 4
+        assert priority_to_todoist(5) == 4
+
     def test_from_todoist_normal(self):
         assert priority_from_todoist(1) is None
 

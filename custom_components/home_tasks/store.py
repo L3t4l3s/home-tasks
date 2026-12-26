@@ -18,6 +18,7 @@ from .const import (
     CURRENT_USER,
     MAX_IMAGE_URL_LENGTH,
     MAX_NOTES_LENGTH,
+    PRIORITY_LEVELS,
     MAX_RECURRENCE_VALUE,
     MAX_REOPEN_LEAD_MINUTES,
     MAX_REMINDER_OFFSET_MINUTES,
@@ -140,8 +141,10 @@ def validate_notes(value):
 
 
 def validate_priority(value):
-    if value is not None and value not in (1, 2, 3):
-        raise ValueError("priority must be 1 (low), 2 (medium), 3 (high), or null")
+    if value is not None and value not in PRIORITY_LEVELS:
+        raise ValueError(
+            "priority must be 1 (low), 2 (medium), 3 (high), 4 (urgent), 5 (critical), or null"
+        )
     return value
 
 

@@ -73,7 +73,7 @@ _READING: ContextVar[dict | None] = ContextVar("home_tasks_tool_reading", defaul
 _WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 _DATE = "Date as YYYY-MM-DD"
-_PRIORITY = vol.All(vol.Coerce(int), vol.Range(min=1, max=3))
+_PRIORITY = vol.All(vol.Coerce(int), vol.Range(min=1, max=5))
 _ENTRY_ID = (
     "The task's list (entry_id as returned with the task); only needed when two lists hold a task with this id"
 )
@@ -183,7 +183,7 @@ _TASK_RULES = """\
 How the tools work:
 - Tasks live in lists. {p}get_lists shows the lists, their sections, their \
 fixed tags and what new tasks get by default.
-- Priority is 1 (low), 2 (medium) or 3 (high). Dates are YYYY-MM-DD, times HH:MM.
+- Priority is 1 (low), 2 (medium), 3 (high), 4 (urgent) or 5 (critical). Dates are YYYY-MM-DD, times HH:MM.
 - {p}get_task shows all of one task: its reminders, how it recurs, its history.
 - {p}delete_task cannot be undone. Delete only when asked to.
 - A completed recurring task counts as done until it opens again; read with \
@@ -598,7 +598,7 @@ class AddTaskTool(_Tool):
         vol.Optional("notes"): str,
         vol.Optional("due_date", description=_DATE): str,
         vol.Optional("due_time", description="Time as HH:MM; needs a due date"): str,
-        vol.Optional("priority", description="1 (low), 2 (medium) or 3 (high)"): _PRIORITY,
+        vol.Optional("priority", description="1 (low), 2 (medium), 3 (high), 4 (urgent) or 5 (critical)"): _PRIORITY,
         vol.Optional("tags"): [str],
         vol.Optional(
             "assigned_persons", description="Person entity ids, e.g. person.anna"
@@ -644,7 +644,7 @@ class UpdateTaskTool(_Tool):
         vol.Optional("notes"): vol.Any(None, str),
         vol.Optional("due_date", description=_DATE + ", or null for no due date"): vol.Any(None, str),
         vol.Optional("due_time", description="Time as HH:MM, or null for none"): vol.Any(None, str),
-        vol.Optional("priority", description="1 (low), 2 (medium), 3 (high), or null for none"): vol.Any(
+        vol.Optional("priority", description="1 (low), 2 (medium), 3 (high), 4 (urgent), 5 (critical), or null for none"): vol.Any(
             None, _PRIORITY
         ),
         vol.Optional("tags", description="All tags of the task; replaces the ones it has"): [str],
@@ -1067,7 +1067,7 @@ class SetListDefaultsTool(_Tool):
             vol.All(vol.Coerce(int), vol.Range(min=0))
         ],
         vol.Optional("tags"): [str],
-        vol.Optional("priority", description="1 (low), 2 (medium), 3 (high), or null for none"): vol.Any(
+        vol.Optional("priority", description="1 (low), 2 (medium), 3 (high), 4 (urgent), 5 (critical), or null for none"): vol.Any(
             None, _PRIORITY
         ),
         vol.Optional("section", description="Name of a section of the list, or null for none"): vol.Any(
