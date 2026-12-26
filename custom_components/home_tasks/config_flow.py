@@ -11,6 +11,7 @@ from .plan import (
     CARRY_OVER_MODES,
     CONF_CARRY_OVER,
     CONF_INCLUDE_DUE,
+    CONF_SHOW_OCCURRENCES,
     CONF_SOURCE_LISTS,
     CONF_WORKDAYS,
     DEFAULT_CARRY_OVER,
@@ -220,6 +221,9 @@ class PlanOptionsFlow(config_entries.OptionsFlow):
             )),
             vol.Required(
                 CONF_INCLUDE_DUE, default=options.get(CONF_INCLUDE_DUE, True),
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_SHOW_OCCURRENCES, default=options.get(CONF_SHOW_OCCURRENCES, False),
             ): selector.BooleanSelector(),
             vol.Required(
                 CONF_CARRY_OVER, default=options.get(CONF_CARRY_OVER, DEFAULT_CARRY_OVER),

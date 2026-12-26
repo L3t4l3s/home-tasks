@@ -54,12 +54,14 @@
           "source_lists": "Lists",
           "workdays": "Workdays",
           "include_due": "Show tasks with a due date on their day",
+          "show_occurrences": "Show recurring tasks on the days of their coming rounds",
           "carry_over": "Unfinished tasks of the last planned day"
         },
         "data_description": {
           "source_lists": "The lists this plan may show tasks from. Nothing selected means all lists.",
           "workdays": "The days this plan has. Other days are skipped. Nothing selected means every day.",
-          "include_due": "A task that is due on a day off appears on the workday before it; overdue tasks appear today."
+          "include_due": "A task that is due on a day off appears on the workday before it; overdue tasks appear today.",
+          "show_occurrences": "Only with tasks shown on their due day. Each coming round is a preview row; only the first open one can be ticked off. A round on a day off is left out, and a row can be taken off its day."
         }
       },
       "list": {

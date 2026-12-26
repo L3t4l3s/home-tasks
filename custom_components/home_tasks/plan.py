@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 import copy
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 import json
 import logging
 import zlib
@@ -49,6 +49,9 @@ CONF_SOURCE_LISTS = "source_lists"
 CONF_WORKDAYS = "workdays"
 CONF_INCLUDE_DUE = "include_due"
 CONF_CARRY_OVER = "carry_over"
+# Recurring tasks show on every day their coming rounds fall on (needs
+# CONF_INCLUDE_DUE). Off by default: ten daily chores would fill each day.
+CONF_SHOW_OCCURRENCES = "show_occurrences"
 
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 CARRY_OVER_MODES = ("off", "suggest", "auto")
@@ -278,6 +281,57 @@ def round_day(task: dict, current: date, linked: bool) -> date | None:
     return dt_util.as_local(target).date() if target else None
 
 
+# Enough for an hourly series over the horizon, with room to spare.
+MAX_FORECAST_STEPS = 400
+
+
+def coming_rounds(task: dict, done_on: date, last: date, workdays: frozenset[int]) -> list[date]:
+    """The days a recurring task's coming rounds fall on, after *done_on*
+    and up to *last* (RECURRING_PLAN_SPEC.md §3).
+
+    A forecast: each round is taken to be done on the day it falls on, the
+    current one on *done_on*, and the next is worked out as the recurrence
+    does on completion - so "from completion" and "from due date", the
+    calendar patterns, the start and end date all count as they will. A
+    series done late moves its coming rounds. A round that falls on a day
+    off is left out, but the series counts on from it; so does the remaining
+    count, of which the current round is one.
+    """
+    from . import _compute_next_reopen_target
+
+    unit = task.get("recurrence_unit")
+    left = None
+    if task.get("recurrence_end_type") == "count" and task.get("recurrence_remaining_count") is not None:
+        left = int(task["recurrence_remaining_count"]) - 1
+    probe = {**task, "completed": True}
+    at = datetime.combine(done_on, time(12), tzinfo=dt_util.DEFAULT_TIME_ZONE)
+    found: list[date] = []
+    for _ in range(MAX_FORECAST_STEPS):
+        if left is not None and left <= 0:
+            break
+        completed_at = at.astimezone(timezone.utc)
+        probe["completed_at"] = completed_at.isoformat()
+        target = _compute_next_reopen_target(probe, completed_at)
+        if target is None:
+            break
+        local = dt_util.as_local(target)
+        day = local.date()
+        if day > last:
+            break
+        if left is not None:
+            left -= 1
+        probe["due_date"] = day.isoformat()
+        if unit == "hours":
+            # Done when it falls due: the next one counts from that moment.
+            probe["due_time"] = local.strftime("%H:%M")
+            at = local
+        else:
+            at = datetime.combine(day, time(12), tzinfo=dt_util.DEFAULT_TIME_ZONE)
+        if day > done_on and day.weekday() in workdays and (not found or found[-1] != day):
+            found.append(day)
+    return found
+
+
 def _reopen_day(task: dict) -> date | None:
     """The local date a completed task is set to open again on."""
     stamp = dt_util.parse_datetime(task.get("reopen_at") or "")
@@ -470,6 +524,9 @@ class PlanView:
         self.current = next_workday(self.today, self.workdays)
         self.include_due = bool(entry.options.get(CONF_INCLUDE_DUE, True))
         self.carry_over = entry.options.get(CONF_CARRY_OVER, DEFAULT_CARRY_OVER)
+        # Coming rounds of recurring tasks are rows of their own - only on a
+        # plan that shows due tasks: they are the due dates still to come.
+        self.show_occurrences = self.include_due and bool(entry.options.get(CONF_SHOW_OCCURRENCES, False))
         self.sources = source_lists(hass, entry) if sources is None else sources
         self._names = {src.entry_id: src.name for src in self.sources}
         self._index = ListIndex(self.sources)
@@ -503,6 +560,7 @@ class PlanView:
         self._carry: tuple[str | None, list[tuple[str, dict]]] | None = None
         self._rounds: dict[tuple[str, str], date | None] = {}
         self._first_open: dict[tuple[str, str], str | None] = {}
+        self._occurrences: dict[tuple[str, str], frozenset[str]] = {}
 
     # --- lookups ---
 
@@ -613,12 +671,52 @@ class PlanView:
             due = self.due_on(task, entry_id) if self.include_due else None
             if due is not None and not self.skips(entry_id, task, due.isoformat()):
                 days.add(due.isoformat())
+            days.update(key for key in self.occurrences(entry_id, task) if not self.skips(entry_id, task, key))
             if self.carry_over == "auto":
                 _from, carried = self.carry_candidates()
                 if any((e, str(t["id"])) == ref for e, t in carried):
                     days.add(self.current.isoformat())
             self._first_open[ref] = min(days) if days else None
         return self._first_open[ref]
+
+    def occurrences(self, entry_id: str, task: dict) -> frozenset[str]:
+        """The plan days a recurring task shows on as a coming round (plan
+        setting "Show coming occurrences"), from the current day on.
+
+        Its current round is on its due day as ever. Without a due date
+        nothing puts it on a day, so the day of that round counts as well:
+        the plan's current day for an open task, the day it opens for again
+        for one that is done. The rounds after it are a forecast
+        (coming_rounds), counted from the day the current one shows on.
+        """
+        ref = (entry_id, str(task["id"]))
+        if ref not in self._occurrences:
+            days: set[date] = set()
+            if self.show_occurrences and self.recurs(entry_id, task):
+                round_ = self.round_of(entry_id, task)
+                shown = self.due_on(task, entry_id)
+                if shown is None:
+                    shown = due_day(round_, self.today, self.workdays) if round_ else self.current
+                    days.add(shown)
+                horizon = self.horizon()
+                probe = {**task, "due_date": round_.isoformat()} if round_ else task
+                days.update(coming_rounds(probe, shown, horizon[-1], self.workdays))
+                days &= set(horizon)
+            self._occurrences[ref] = frozenset(day.isoformat() for day in days)
+        return self._occurrences[ref]
+
+    def _shows_through_dates(self, entry_id: str, task: dict, day: date) -> bool:
+        """Whether *day* shows the task by itself: its due day, or a day of
+        one of its coming rounds. What an auto item stands for."""
+        return self.include_due and (
+            self.due_on(task, entry_id) == day or day.isoformat() in self.occurrences(entry_id, task)
+        )
+
+    def _auto_kind(self, entry_id: str, task: dict, day: date, completed: bool) -> str:
+        """The kind of a row that is on *day* through the task's dates."""
+        if self.due_on(task, entry_id) != day and day.isoformat() in self.occurrences(entry_id, task):
+            return "occurrence"
+        return self._due_kind(task, completed)
 
     def is_auto(self, task: dict, day: date, entry_id: str | None = None) -> bool:
         """Whether a task put on *day* is there through its due date anyway.
@@ -740,8 +838,8 @@ class PlanView:
             done = item.get("done_on") == key
             auto = bool(item.get("auto"))
             if not done and not past:
-                if auto and (not self.include_due or self.due_on(task, entry_id) != day):
-                    continue  # the due date points elsewhere now
+                if auto and not self._shows_through_dates(entry_id, task, day):
+                    continue  # the due date (or the forecast) points elsewhere now
                 if task.get("completed"):
                     # External completions are remembered in done_on by the
                     # source observer, even without a provider timestamp.
@@ -752,8 +850,10 @@ class PlanView:
                     # else: a recurring task waiting for its next round.
             seen.add(ref)
             rows.append(self._row(
-                entry_id, task, self._due_kind(task, done) if auto else "planned", done,
-                preview(entry_id, task, done),
+                entry_id, task,
+                (self._due_kind(task, done) if past else self._auto_kind(entry_id, task, day, done))
+                if auto else "planned",
+                done, preview(entry_id, task, done),
             ))
 
         if self.include_due and not past:
@@ -763,7 +863,7 @@ class PlanView:
                     ref = (src.entry_id, str(task["id"]))
                     if ref in seen or self.skips(src.entry_id, task, key):
                         continue
-                    if self.due_on(task, src.entry_id) != day:
+                    if not self._shows_through_dates(src.entry_id, task, day):
                         continue
                     # Explicit wins: a task planned on another day is there
                     # only - unless it recurs, and then it is on several days.
@@ -771,10 +871,15 @@ class PlanView:
                         continue
                     seen.add(ref)
                     due_rows.append((src.entry_id, task))
-            # Committed dates come first: oldest due, then by time, then by priority.
-            due_rows.sort(key=lambda pair: _due_order(pair[1]))
+            # Committed dates come first: oldest due, then by time, then by
+            # priority. A coming round is due on the day it shows on.
+            kinds = {(e, str(t["id"])): self._auto_kind(e, t, day, False) for e, t in due_rows}
+            due_rows.sort(key=lambda pair: _due_order(
+                {**pair[1], "due_date": key}
+                if kinds[(pair[0], str(pair[1]["id"]))] == "occurrence" else pair[1]
+            ))
             rows = [
-                self._row(e, t, self._due_kind(t, False), False, preview(e, t, False))
+                self._row(e, t, kinds[(e, str(t["id"]))], False, preview(e, t, False))
                 for e, t in due_rows
             ] + rows
 
@@ -1081,6 +1186,11 @@ async def async_unplan_task(
                 f"{found[1].get('title') or task_id!r} is on the plan through its due date: "
                 "move it to another day or change the due date"
             )
+        if found and view.occurrences(found[0], found[1]):
+            raise ServiceValidationError(
+                f"{found[1].get('title') or task_id!r} is on the plan as a recurring task's coming "
+                "rounds: take it off one day at a time (with a date)"
+            )
         raise ServiceValidationError(f"No task with id {task_id} on the plan")
     await store.async_save(view.today)
 
@@ -1094,8 +1204,9 @@ async def _unplan_one_day(
 
     That holds also where the task was planned on its due day, or is overdue
     on a day it was planned for: the planned row reads as "planned", but
-    without it the due row is there. So no skip is written here - only a move
-    writes one - and a day that still shows the task refuses.
+    without it the due row is there. So a day that still shows the task
+    through its due date refuses. A coming round (plan setting "Show coming
+    occurrences") is only a forecast: its day gets a skip, as on a move.
     """
     title = task.get("title") or ref[1]
     if day < view.current:
@@ -1121,8 +1232,13 @@ async def _unplan_one_day(
                 if i.get("done_on") or i.get("skip") or view.item_key(i) != ref
             ]
         _stop_carrying(hass, entry, store, {ref})
-        if open_row(PlanView(hass, entry, store, today=view.today, sources=view.sources)) is not None:
+        left = open_row(PlanView(hass, entry, store, today=view.today, sources=view.sources))
+        if left is not None and left["kind"] != "occurrence":
             raise due_refusal
+        if left is not None:
+            store.day(key)["items"].append(
+                {"task_id": ref[1], "list": ref[0], "auto": True, "skip": True, "done_on": None}
+            )
         await store.async_save(view.today)
 
 
@@ -1343,6 +1459,11 @@ async def async_mark_completed(
     due = _parse_date(due_before or task.get("pre_advance_due_date") or task.get("due_date"))
     was_due_today = (
         view.include_due and due is not None and due_day(due, view.today, view.workdays) == view.today
+    ) or (
+        # No due date, so the plan showed the round on today by itself as a
+        # coming round (plan setting "Show coming occurrences").
+        view.show_occurrences and due is None and bool(task.get("recurrence_enabled"))
+        and key not in view.skipped.get(ref, ())
     )
     for item in (store.days.get(key) or {}).get("items", []):
         if not item.get("skip") and view.item_key(item) == ref:

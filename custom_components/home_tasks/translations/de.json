@@ -54,12 +54,14 @@
           "source_lists": "Listen",
           "workdays": "Arbeitstage",
           "include_due": "Aufgaben mit F\u00e4lligkeit an ihrem Tag anzeigen",
+          "show_occurrences": "Wiederkehrende Aufgaben an den Tagen ihrer kommenden Termine anzeigen",
           "carry_over": "Unerledigte Aufgaben des letzten geplanten Tags"
         },
         "data_description": {
           "source_lists": "Die Listen, aus denen dieser Plan Aufgaben zeigen darf. Ohne Auswahl sind es alle Listen.",
           "workdays": "Die Tage, die es in diesem Plan gibt. Andere Tage werden \u00fcbersprungen. Ohne Auswahl ist es jeder Tag.",
-          "include_due": "Eine Aufgabe, die an einem freien Tag f\u00e4llig ist, erscheint am Arbeitstag davor; \u00fcberf\u00e4llige Aufgaben erscheinen heute."
+          "include_due": "Eine Aufgabe, die an einem freien Tag f\u00e4llig ist, erscheint am Arbeitstag davor; \u00fcberf\u00e4llige Aufgaben erscheinen heute.",
+          "show_occurrences": "Nur zusammen mit Aufgaben an ihrem F\u00e4lligkeitstag. Jeder kommende Termin ist eine Vorschau-Zeile; abgehakt wird nur die erste offene. Ein Termin an einem freien Tag entf\u00e4llt, und eine Zeile l\u00e4sst sich von ihrem Tag nehmen."
         }
       },
       "list": {

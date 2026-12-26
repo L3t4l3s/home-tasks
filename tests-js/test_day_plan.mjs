@@ -1343,7 +1343,10 @@ describe('editor of the day plan card', () => {
           wsCalls.push(msg);
           if (refuse) throw { code: 'unauthorized', message: 'Unauthorized' };
           const plan = planList.find((p) => p.id === msg.plan) || {};
-          return { id: msg.plan, carry_over: plan.carry_over, include_due: plan.include_due, ...msg };
+          return {
+            id: msg.plan, carry_over: plan.carry_over, include_due: plan.include_due,
+            show_occurrences: plan.show_occurrences, ...msg,
+          };
         }
         return {};
       },
@@ -1761,6 +1764,7 @@ describe('editor of the day plan card', () => {
     await settle();
     same(wsCalls.at(-1), {
       type: 'home_tasks/set_plan_settings', plan: 'P1', carry_over: 'auto', include_due: true,
+      show_occurrences: false,
     });
     assert.equal(select().value, 'auto');
 
@@ -1769,9 +1773,38 @@ describe('editor of the day plan card', () => {
     await settle();
     same(wsCalls.at(-1), {
       type: 'home_tasks/set_plan_settings', plan: 'P1', carry_over: 'auto', include_due: false,
+      show_occurrences: false,
     });
     assert.equal(dueSwitch().checked, false);
     assert.equal(fired.length, firedBefore, 'not a setting of the card');
+  });
+
+  test('coming rounds of recurring tasks are a setting of the plan, with due tasks only', async () => {
+    const plans = [{
+      id: 'P1', name: 'Today', source_lists: [], workdays: [], carry_over: 'suggest', include_due: true,
+      show_occurrences: false,
+    }];
+    const { editor, wsCalls } = await makeEditor(
+      { type: 'custom:home-tasks-day-plan-card', plan: 'P1', days: 3 }, plans);
+    const sw = () => editor.shadowRoot.querySelector('.show-occurrences-switch');
+    assert.equal(sw().checked, false);
+    assert.equal(sw().disabled, false);
+
+    sw().checked = true;
+    sw().dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    same(wsCalls.at(-1), {
+      type: 'home_tasks/set_plan_settings', plan: 'P1', carry_over: 'suggest', include_due: true,
+      show_occurrences: true,
+    });
+    assert.equal(sw().checked, true);
+
+    // Without due tasks there are no coming rounds to show.
+    const due = editor.shadowRoot.querySelector('.include-due-switch');
+    due.checked = false;
+    due.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    assert.equal(sw().disabled, true);
   });
 
   test('an earlier failed plan-setting write does not take a newer choice back', async () => {
@@ -1999,6 +2032,21 @@ describe('day plan: recurring tasks on several days', () => {
     });
     click(day(card, WED).querySelector('.plan-row[data-task-id="C"] .task-content'));
     await settle();
+    click(day(card, WED).querySelector('.plan-remove-btn'));
+    await settle();
+    same(sent(calls, 'unplan_task').at(-1), {
+      type: 'home_tasks/unplan_task', task_id: 'C', entry_id: 'L1', date: WED, plan: 'P1',
+    });
+  });
+
+  test('a coming round the plan shows by itself can be taken off its day', async () => {
+    const { card, calls } = await recurring((data) => {
+      data.tasks.L1[2].completed = false;
+      data.plan.days[2].items = [row('C', 'L1', 'Work', 'Call back', { kind: 'occurrence', preview: true })];
+    });
+    click(day(card, WED).querySelector('.plan-row[data-task-id="C"] .task-content'));
+    await settle();
+    assert.equal(day(card, WED).querySelector('.plan-due-hint'), null);
     click(day(card, WED).querySelector('.plan-remove-btn'));
     await settle();
     same(sent(calls, 'unplan_task').at(-1), {

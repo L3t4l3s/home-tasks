@@ -1,7 +1,7 @@
-# Home Tasks – Recurring tasks on the day plan, Spec v0.3
+# Home Tasks – Recurring tasks on the day plan, Spec v0.4
 
-Status: v0.3 · 2026-11-25 · steps 1–4 and 6 of §9 built (see §11); step 5
-(coming occurrences as a plan setting) open. Extends `DAY_PLAN_SPEC.md` (v0.3).
+Status: v0.4 · 2026-12-26 · all steps of §9 built (see §11 and §12).
+Extends `DAY_PLAN_SPEC.md` (v0.3).
 Trigger: user feedback on 3.0. A daily chore ("cat litter") cannot be planned
 for the coming days. Once it has been done today it cannot be planned for any
 day at all.
@@ -246,3 +246,31 @@ the text above:
 - Tests: `tests/integration/test_plan_recurring.py`, one WebSocket test in
   `test_plan_ws.py`, and "day plan: recurring tasks on several days" in
   `tests-js/test_day_plan.mjs`.
+
+## 12. Step 5: coming occurrences
+
+Built 2026-12-26. The plan setting `show_occurrences` (off by default) is in
+the plan's options dialog, in `set_plan_settings` and in the card editor; it
+only takes effect with `include_due` (the editor disables it without).
+
+- **The forecast** is `coming_rounds()` in `plan.py`, not a stepper of its
+  own: it feeds the task back through `_compute_next_reopen_target` as if each
+  round were done on the day it falls on. So "from completion" and "from due
+  date", the calendar patterns, start and end date count exactly as the
+  recurrence will, and an overdue "from due date" series catches up as it does
+  on completion. `_advance_one_occurrence` stays where it is. Days off are
+  left out but counted on from; the remaining count includes the current
+  round. `hours` gives one row per day. There is no shared JSON fixture:
+  the cases are a parametrised test in `test_plan_occurrences.py`.
+- **Rows** of coming rounds have kind `occurrence` (no `occurrence` key): a
+  preview, there by itself, stored as `auto` after a reorder and dropped
+  when the forecast moves elsewhere. They can be moved and removed; removing
+  one writes a skip, as a move does. The current round's due row stays
+  move-only.
+- **No due date:** nothing else puts the current round on a day, so its day
+  counts as an occurrence too - the current day for an open task, the day it
+  opens for again for a done one. That row is the first open one and ticks
+  the task off; done there, the day keeps it as done (`async_mark_completed`
+  treats it like a row due today).
+- `unplan_task` without a date for a task that is only on the plan through
+  coming rounds says to take it off one day at a time.

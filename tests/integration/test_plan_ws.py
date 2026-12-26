@@ -448,6 +448,12 @@ async def test_set_plan_settings_carry_over_and_due(hass: HomeAssistant, plan, w
     assert (info["carry_over"], info["include_due"]) == ("auto", False)
     assert (await ws("get_plan"))["include_due"] is False
 
+    # Coming rounds of recurring tasks: off until switched on.
+    assert info["show_occurrences"] is False
+    info = await ws("set_plan_settings", show_occurrences=True)
+    assert (info["include_due"], info["show_occurrences"]) == (False, True)
+    assert plan.options["show_occurrences"] is True
+
     error = await ws("set_plan_settings", carry_over="sometimes")
     assert error["code"] == "invalid_format"
     error = await ws("set_plan_settings")

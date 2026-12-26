@@ -54,12 +54,14 @@
           "source_lists": "Listas",
           "workdays": "Dias úteis",
           "include_due": "Mostrar tarefas com vencimento no seu dia",
+          "show_occurrences": "Mostrar tarefas recorrentes nos dias das próximas ocorrências",
           "carry_over": "Tarefas não concluídas do último dia planejado"
         },
         "data_description": {
           "source_lists": "As listas das quais este plano pode mostrar tarefas. Sem seleção, são todas as listas.",
           "workdays": "Os dias que existem neste plano. Os outros dias são ignorados. Sem seleção, são todos os dias.",
-          "include_due": "Uma tarefa que vence em um dia de folga aparece no dia útil anterior; tarefas atrasadas aparecem hoje."
+          "include_due": "Uma tarefa que vence em um dia de folga aparece no dia útil anterior; tarefas atrasadas aparecem hoje.",
+          "show_occurrences": "Só junto com tarefas no dia do vencimento. Cada próxima ocorrência é uma linha de prévia; só a primeira em aberto pode ser concluída. Uma ocorrência em dia de folga fica de fora, e uma linha pode ser tirada do seu dia."
         }
       },
       "list": {

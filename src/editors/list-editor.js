@@ -1078,7 +1078,6 @@ export class HomeTasksCardEditor extends EditorBase {
       makeSection("defaults", "mdi:account-check-outline", "ed_sec_defaults", [
         sortField,
         makeToggle("overdue-first", "ed_overdue_first", "overdue_first", false),
-        makeToggle("five-priorities", "ed_five_priorities", "five_priorities", false),
         ...(col.list_id && !col.entity_id ? [this._buildTodoSortField(col)] : []),
         // Defaults live with the list, native or external, so they apply
         // however the task is created - card, voice, service or todo entity.
@@ -1115,6 +1114,9 @@ export class HomeTasksCardEditor extends EditorBase {
       makeSection("config", "mdi:tune", "ed_sec_display", [
         detailFields,
         makeToggle("show-move", "ed_show_move", "show_move", true),
+        // Which priority buttons the details offer: a feature of the task
+        // here, not a default for new tasks.
+        makeToggle("five-priorities", "ed_five_priorities", "five_priorities", false),
         offeredPersons,
       ]),
       this._buildSectionsEditor(col),

@@ -24,6 +24,7 @@ from .plan import (
     CARRY_OVER_MODES,
     CONF_CARRY_OVER,
     CONF_INCLUDE_DUE,
+    CONF_SHOW_OCCURRENCES,
     CONF_SOURCE_LISTS,
     CONF_WORKDAYS,
     DEFAULT_CARRY_OVER,
@@ -87,6 +88,8 @@ def _plan_info(hass: HomeAssistant, entry: ConfigEntry, read=None) -> dict:
         ),
         "carry_over": entry.options.get(CONF_CARRY_OVER, DEFAULT_CARRY_OVER),
         "include_due": bool(entry.options.get(CONF_INCLUDE_DUE, True)),
+        # Recurring tasks on the days of their coming rounds (needs include_due).
+        "show_occurrences": bool(entry.options.get(CONF_SHOW_OCCURRENCES, False)),
         # The lists chosen in the plan's settings; none chosen means all.
         "source_lists": list(entry.options.get(CONF_SOURCE_LISTS) or []),
         # The weekdays the plan has (mon … sun); none chosen means all.
@@ -296,20 +299,23 @@ async def ws_set_plan_workdays(hass, connection, msg):
     vol.Optional("plan"): _ID,
     vol.Optional("carry_over"): vol.In(CARRY_OVER_MODES),
     vol.Optional("include_due"): bool,
+    vol.Optional("show_occurrences"): bool,
 })
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_set_plan_settings(hass, connection, msg):
     """The rest of the plan's settings dialog, offered in the card editor:
-    what happens to the open items of the last planned day, and whether tasks
-    show on the day they are due. Omitted ones keep their value.
+    what happens to the open items of the last planned day, whether tasks
+    show on the day they are due, and whether recurring tasks show on the
+    days of their coming rounds. Omitted ones keep their value.
 
     Like the workdays they change what every card and assistant reads, so
     they are for administrators.
     """
     try:
         entry, _store = resolve_plan(hass, msg.get("plan"))
-        changes = {key: msg[key] for key in (CONF_CARRY_OVER, CONF_INCLUDE_DUE) if key in msg}
+        changes = {key: msg[key] for key in (CONF_CARRY_OVER, CONF_INCLUDE_DUE, CONF_SHOW_OCCURRENCES)
+                   if key in msg}
         if not changes:
             raise ValueError("No settings given")
         hass.config_entries.async_update_entry(entry, options={**entry.options, **changes})

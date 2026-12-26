@@ -205,7 +205,9 @@ planned from the day it opens again.
 - Every item of a day has a kind. "planned": put there on purpose. "due" and \
 "overdue": there because of the task's due date. Those can be moved to another \
 day with {p}plan_task but not removed; to get one off the plan, change the task's \
-due date.
+due date. "occurrence": a coming round of a recurring task, shown on its day when \
+the plan's setting for coming rounds is on - a forecast, always a preview; \
+{p}unplan_task with its date takes it off that day.
 - The plan covers its current day and the six workdays after it.
 
 When asked to plan the day:
@@ -1147,7 +1149,7 @@ class GetPlanTool(_PlanTool):
     description = (
         "Read the plan: per day its note and its items in working order, each with "
         "task id, list, title, priority, tags, assignees, due date, whether it is done, "
-        "its kind (planned, due, overdue), and whether it is a preview of a later round "
+        "its kind (planned, due, overdue, occurrence), and whether it is a preview of a later round "
         "of a recurring task. Today by default."
     )
     parameters = vol.Schema({

@@ -44,6 +44,26 @@ describe('five_priorities', () => {
     assert.match(card._buildPriorityBadge(T('a', 3)).className, /pri-high/);
   });
 
+  test('the switch sits with the task features, not with the defaults', async () => {
+    const { window } = await loadCard({ force: true });
+    const Editor = window.customElements.get('home-tasks-card-editor');
+    const ed = new Editor();
+    ed.hass = makeMockHass({
+      callWS: async (m) => {
+        if (m.type === 'home_tasks/get_lists') return { lists: [{ id: 'L1', name: 'Household' }] };
+        if (m.type === 'home_tasks/get_external_lists') return { external_lists: [] };
+        return null;
+      },
+    });
+    ed.setConfig({ columns: [{ list_id: 'L1' }] });
+    window.document.body.appendChild(ed);
+    await new Promise((r) => setTimeout(r, 150));
+    const row = [...ed.shadowRoot.querySelectorAll('.toggle-row')]
+      .find((r) => r.textContent.includes('Five priority levels'));
+    assert.ok(row, 'the switch is there');
+    assert.match(row.closest('details').querySelector('summary').textContent, /Task features/);
+  });
+
   test('priority sort puts critical before urgent before high', async () => {
     const card = await makeCard({ default_sort: 'priority' }, [T('h', 3), T('c', 5), T('u', 4), T('l', 1)]);
     card._columns[0].sortBy = 'priority';

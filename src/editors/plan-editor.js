@@ -126,32 +126,39 @@ export class HomeTasksDayPlanCardEditor extends EditorBase {
     }
 
     // The rest of the plan's own settings dialog: what becomes of the open
-    // tasks of the last planned day, and whether a task shows on the day it
-    // is due. Written to the plan right away, as the workdays; one write
+    // tasks of the last planned day, whether a task shows on the day it is
+    // due, and whether a recurring task shows on the days of its coming
+    // rounds. Written to the plan right away, as the workdays; one write
     // after the other, and back to what the plan has when one is refused.
     const settingNodes = [];
     if (planInfo) {
       const saveSetting = (key, value) => {
         if (!planInfo._savedSettings) {
-          planInfo._savedSettings = { carry_over: planInfo.carry_over, include_due: planInfo.include_due };
+          planInfo._savedSettings = {
+            carry_over: planInfo.carry_over,
+            include_due: planInfo.include_due,
+            show_occurrences: planInfo.show_occurrences,
+          };
         }
         planInfo[key] = value;                                   // shown at once
         const seq = (planInfo._settingsSeq = (planInfo._settingsSeq || 0) + 1);
         planInfo._settingsError = null;
         this._render();
-        // Both settings as shown now, in every write - as the workdays and
+        // All settings as shown now, in every write - as the workdays and
         // lists: a later write holds the whole newer choice, so an earlier
         // one that failed cannot take a value back behind the user's back.
-        const both = {
+        const all = {
           carry_over: planInfo.carry_over || "suggest",
           include_due: planInfo.include_due !== false,
+          show_occurrences: planInfo.show_occurrences === true,
         };
         this._settingsWrite = (this._settingsWrite || Promise.resolve()).then(() =>
-          this._hass.callWS({ type: "home_tasks/set_plan_settings", plan: planInfo.id, ...both })
+          this._hass.callWS({ type: "home_tasks/set_plan_settings", plan: planInfo.id, ...all })
             .then((info) => {
               planInfo._savedSettings = {
                 carry_over: info ? info.carry_over : planInfo.carry_over,
                 include_due: info ? info.include_due : planInfo.include_due,
+                show_occurrences: info ? info.show_occurrences : planInfo.show_occurrences,
               };
               if (seq === planInfo._settingsSeq) {
                 Object.assign(planInfo, planInfo._savedSettings);
@@ -174,12 +181,24 @@ export class HomeTasksDayPlanCardEditor extends EditorBase {
       dueSwitch.checked = planInfo.include_due !== false;
       dueSwitch.setAttribute("aria-label", this._t("ed_plan_include_due"));
       dueSwitch.addEventListener("change", () => saveSetting("include_due", dueSwitch.checked));
+      // Coming rounds are due dates still to come: only with due tasks shown.
+      const occurrenceSwitch = document.createElement("ha-switch");
+      occurrenceSwitch.className = "show-occurrences-switch";
+      occurrenceSwitch.checked = planInfo.show_occurrences === true;
+      occurrenceSwitch.disabled = planInfo.include_due === false;
+      occurrenceSwitch.setAttribute("aria-label", this._t("ed_plan_show_occurrences"));
+      occurrenceSwitch.addEventListener("change", () => saveSetting("show_occurrences", occurrenceSwitch.checked));
       settingNodes.push(
         carrySelect,
         this._el("div", { className: "toggle-row" }, [
           this._el("span", { className: "toggle-label", textContent: this._t("ed_plan_include_due") }),
           dueSwitch,
         ]),
+        this._el("div", { className: "toggle-row" }, [
+          this._el("span", { className: "toggle-label", textContent: this._t("ed_plan_show_occurrences") }),
+          occurrenceSwitch,
+        ]),
+        this._el("span", { className: "hint", textContent: this._t("ed_plan_show_occurrences_hint") }),
       );
       if (planInfo._settingsError) {
         settingNodes.push(this._el("div", {

@@ -676,7 +676,8 @@ export class HomeTasksDayPlanCard extends TasksCardBase {
         if (date) this._planWrite("home_tasks/plan_task", { ...move, date });
       });
     }
-    if (row.kind === "planned") {
+    // A coming round of a recurring task is a forecast: it can go too.
+    if (row.kind === "planned" || row.kind === "occurrence") {
       // A recurring task leaves this day only; a one-off one is on no other.
       button("plan-remove-btn", this._t("plan_remove"), () =>
         this._planWrite("home_tasks/unplan_task", { ...ref, date: day.date }));

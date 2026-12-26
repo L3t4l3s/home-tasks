@@ -85,7 +85,7 @@ Already using **Todoist, Google Tasks, Nextcloud, Bring** or another to-do app? 
 ### Tasks
 
 - **Due date and time**, with overdue highlighting
-- **Priority** — low, medium, high; optionally urgent and critical (card editor → *Defaults* → *Five priority levels*)
+- **Priority** — low, medium, high; optionally urgent and critical (card editor → *Task features* → *Five priority levels*)
 - **Several assignees** — any Home Assistant person
 - **Tags**, **notes** and **sub-tasks** with a progress bar
 - **Reminders** — up to 5 per task, as Home Assistant events
@@ -243,6 +243,7 @@ the plan, and taking a task off the plan leaves the task as it is.
 | Lists | all | The lists the plan may show tasks from — e.g. only your work lists. Lists added later belong to an "all lists" plan automatically. A chosen list that is deleted later keeps limiting the plan (shown as *Deleted list*) until you take it out |
 | Workdays | every day | The days the plan has. Other days are skipped: with Monday–Friday, the day after Friday is Monday |
 | Show tasks with a due date on their day | on | A task with a due date is on its day without being planned. Overdue tasks are on today; a task due on a day off is on the workday before it. Such a task can be moved to another day, but not taken off the plan |
+| Show recurring tasks on the days of their coming rounds | off | A recurring task is also on each day its coming rounds fall on — the daily chore on every day of the plan — without being planned. A forecast: done late, a "from completion" series moves its coming rounds. Rounds on a day off are left out. Only the first open row ticks the task off; a later one can be taken off its day. Needs the setting above |
 | Unfinished tasks of the last planned day | offer | `get_day_plan` offers them as `carry_over` while nothing is planned for today — or they come over automatically, or not at all |
 
 A plan covers its current day and the six plan days after it. From today on a
@@ -250,7 +251,8 @@ task sits on one day only: planning it for another day moves it. A recurring
 task can sit on several days, once per day — the daily chore on each of the
 coming days. Its first open day is the one to tick off; the later ones show
 that it repeats. Once done, it can be planned again from the day it comes
-back, and it already shows on its next due day. Past days are
+back, and it already shows on its next due day. With *coming rounds* on, a
+recurring task needs no planning at all: it is on every day it falls on. Past days are
 kept for two weeks. A task keeps its day when it moves to another list, and
 when a provider gives it a new ID — Bring! does that on a rename.
 
@@ -538,7 +540,8 @@ days: 5                        # 1–7 day columns; 1 = today only
   next due date are left as they are. A recurring task on several days has a
   repeat icon in place of the number on its later days: those rounds are
   not due yet, and the icon ticks nothing off. Moving or removing such a row
-  moves or removes that day's row only.
+  moves or removes that day's row only — also a coming round the plan shows
+  by itself (plan setting *coming rounds*).
 - **Tap a row** to open the task's details — the same editor as in its list.
   Right at the top are the plan's own actions: to the next day, to another
   day, off the plan. Tasks that are on a day through their due date can be
@@ -1053,8 +1056,9 @@ Tasks are named by their ID, as `get_tasks` returns it.
 
 Each item of `get_day_plan` has `task_id`, the `entry_id` and `list_name` of its
 list, `title`, `priority`, `tags`, `assigned_person`, `assigned_persons`,
-`due_date`, `due_time`, `completed` and `kind`: `planned` (put there on
-purpose), `due` or `overdue` (there through its due date). A task completed
+`due_date`, `due_time`, `completed`, `preview` and `kind`: `planned` (put
+there on purpose), `due` or `overdue` (there through its due date), or
+`occurrence` (a coming round of a recurring task, with *coming rounds* on). A task completed
 while it is on a day stays on that day as done — also a recurring one that has
 opened again for its next round.
 

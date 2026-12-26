@@ -1065,7 +1065,8 @@ unplan_task:
     date:
       name: Date
       description: >-
-        Recurring tasks only: take it off this day and leave its other days.
-        Left out, it leaves every day it was put on.
+        Recurring tasks only: take it off this day and leave its other days,
+        also a coming round the plan shows by itself. Left out, it leaves
+        every day it was put on.
       selector:
         date:

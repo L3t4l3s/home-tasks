@@ -715,6 +715,7 @@ async def test_plan_settings(hass: HomeAssistant, plan, store, mock_config_entry
     await hass.async_block_till_done()
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert plan.options["workdays"] == ["sun", "mon"]
+    assert plan.options["show_occurrences"] is False     # off unless switched on
     # Read on the next look, no reload: Saturday is a day off now, and the
     # workday before it is today.
     assert titles(await _today(hass)) == ["Due Saturday"]

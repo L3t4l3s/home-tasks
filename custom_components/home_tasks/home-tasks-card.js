@@ -349,7 +349,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Leave them",
     ed_plan_carry_suggest: "Offer to carry them over",
     ed_plan_carry_auto: "Carry them over automatically",
-    ed_plan_include_due: "Show tasks on the day they are due"
+    ed_plan_include_due: "Show tasks on the day they are due",
+    ed_plan_show_occurrences: "Show recurring tasks on the days of their coming rounds",
+    ed_plan_show_occurrences_hint: "Needs tasks shown on their due day. Only the first open row can be ticked off; the later ones are previews and can be taken off their day."
   },
   nl: {
     ed_default_priority: "Standaardprioriteit",
@@ -688,7 +690,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Laten staan",
     ed_plan_carry_suggest: "Aanbieden om over te nemen",
     ed_plan_carry_auto: "Automatisch overnemen",
-    ed_plan_include_due: "Taken tonen op de dag dat ze vervallen"
+    ed_plan_include_due: "Taken tonen op de dag dat ze vervallen",
+    ed_plan_show_occurrences: "Terugkerende taken tonen op de dagen van hun volgende keren",
+    ed_plan_show_occurrences_hint: "Werkt alleen als taken op hun vervaldag worden getoond. Alleen de eerste open rij kan worden afgevinkt; de latere zijn voorbeelden en kunnen van hun dag worden gehaald."
   },
   it: {
     ed_default_priority: "Priorità predefinita",
@@ -1027,7 +1031,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Lasciale",
     ed_plan_carry_suggest: "Proponi di riportarle",
     ed_plan_carry_auto: "Riportale automaticamente",
-    ed_plan_include_due: "Mostra le attività nel giorno di scadenza"
+    ed_plan_include_due: "Mostra le attività nel giorno di scadenza",
+    ed_plan_show_occurrences: "Mostra le attività ricorrenti nei giorni delle prossime occorrenze",
+    ed_plan_show_occurrences_hint: "Richiede che le attività compaiano nel giorno di scadenza. Si spunta solo la prima riga aperta; le successive sono anteprime e si possono togliere dal loro giorno."
   },
   pl: {
     ed_default_priority: "Domyślny priorytet",
@@ -1366,7 +1372,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Zostaw je",
     ed_plan_carry_suggest: "Zaproponuj przeniesienie",
     ed_plan_carry_auto: "Przenieś automatycznie",
-    ed_plan_include_due: "Pokazuj zadania w dniu ich terminu"
+    ed_plan_include_due: "Pokazuj zadania w dniu ich terminu",
+    ed_plan_show_occurrences: "Pokazuj zadania cykliczne w dniach ich kolejnych wystąpień",
+    ed_plan_show_occurrences_hint: "Wymaga pokazywania zadań w dniu terminu. Odhaczyć można tylko pierwszy otwarty wiersz; kolejne są podglądem i można je zdjąć z ich dnia."
   },
   sv: {
     ed_default_priority: "Standardprioritet",
@@ -1705,7 +1713,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Låt dem vara",
     ed_plan_carry_suggest: "Erbjud att flytta över dem",
     ed_plan_carry_auto: "Flytta över dem automatiskt",
-    ed_plan_include_due: "Visa uppgifter på dagen de förfaller"
+    ed_plan_include_due: "Visa uppgifter på dagen de förfaller",
+    ed_plan_show_occurrences: "Visa återkommande uppgifter på dagarna för kommande tillfällen",
+    ed_plan_show_occurrences_hint: "Kräver att uppgifter visas på förfallodagen. Bara den första öppna raden kan bockas av; de senare är förhandsvisningar och kan tas bort från sin dag."
   },
   fr: {
     ed_default_priority: "Priorité par défaut",
@@ -2044,7 +2054,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Les laisser",
     ed_plan_carry_suggest: "Proposer de les reporter",
     ed_plan_carry_auto: "Les reporter automatiquement",
-    ed_plan_include_due: "Afficher les tâches le jour de leur échéance"
+    ed_plan_include_due: "Afficher les tâches le jour de leur échéance",
+    ed_plan_show_occurrences: "Afficher les tâches récurrentes les jours de leurs prochaines occurrences",
+    ed_plan_show_occurrences_hint: "Nécessite d'afficher les tâches le jour de leur échéance. Seule la première ligne ouverte peut être cochée ; les suivantes sont des aperçus et peuvent être retirées de leur jour."
   },
   pt: {
     ed_default_priority: "Prioridade padrão",
@@ -2383,7 +2395,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Deixá-las",
     ed_plan_carry_suggest: "Oferecer para as transferir",
     ed_plan_carry_auto: "Transferi-las automaticamente",
-    ed_plan_include_due: "Mostrar as tarefas no dia em que vencem"
+    ed_plan_include_due: "Mostrar as tarefas no dia em que vencem",
+    ed_plan_show_occurrences: "Mostrar as tarefas recorrentes nos dias das próximas ocorrências",
+    ed_plan_show_occurrences_hint: "Requer que as tarefas apareçam no dia em que vencem. Só a primeira linha em aberto pode ser concluída; as seguintes são pré-visualizações e podem ser retiradas do seu dia."
   },
   "pt-BR": {
     ed_default_priority: "Prioridade padrão",
@@ -2722,7 +2736,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Deixar como estão",
     ed_plan_carry_suggest: "Oferecer para transferir",
     ed_plan_carry_auto: "Transferir automaticamente",
-    ed_plan_include_due: "Mostrar tarefas no dia do vencimento"
+    ed_plan_include_due: "Mostrar tarefas no dia do vencimento",
+    ed_plan_show_occurrences: "Mostrar tarefas recorrentes nos dias das próximas ocorrências",
+    ed_plan_show_occurrences_hint: "Requer tarefas no dia do vencimento. Só a primeira linha em aberto pode ser concluída; as seguintes são prévias e podem ser tiradas do seu dia."
   },
   es: {
     ed_default_priority: "Prioridad predeterminada",
@@ -3061,7 +3077,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Dejarlas",
     ed_plan_carry_suggest: "Ofrecer trasladarlas",
     ed_plan_carry_auto: "Trasladarlas automáticamente",
-    ed_plan_include_due: "Mostrar las tareas el día de su vencimiento"
+    ed_plan_include_due: "Mostrar las tareas el día de su vencimiento",
+    ed_plan_show_occurrences: "Mostrar las tareas recurrentes en los días de sus próximas veces",
+    ed_plan_show_occurrences_hint: "Requiere mostrar las tareas el día de su vencimiento. Solo se puede marcar la primera fila abierta; las siguientes son vistas previas y se pueden quitar de su día."
   },
   ru: {
     ed_default_priority: "Приоритет по умолчанию",
@@ -3400,7 +3418,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Оставить",
     ed_plan_carry_suggest: "Предложить перенести",
     ed_plan_carry_auto: "Переносить автоматически",
-    ed_plan_include_due: "Показывать задачи в день их срока"
+    ed_plan_include_due: "Показывать задачи в день их срока",
+    ed_plan_show_occurrences: "Показывать повторяющиеся задачи в дни следующих повторений",
+    ed_plan_show_occurrences_hint: "Нужно, чтобы задачи показывались в день срока. Отметить можно только первую открытую строку; следующие — предпросмотр, их можно убрать с их дня."
   },
   cs: {
     ed_default_priority: "Výchozí priorita",
@@ -3739,7 +3759,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Nechat je",
     ed_plan_carry_suggest: "Nabídnout přenesení",
     ed_plan_carry_auto: "Přenést automaticky",
-    ed_plan_include_due: "Zobrazovat úkoly v den jejich termínu"
+    ed_plan_include_due: "Zobrazovat úkoly v den jejich termínu",
+    ed_plan_show_occurrences: "Zobrazovat opakované úkoly ve dnech jejich dalších opakování",
+    ed_plan_show_occurrences_hint: "Vyžaduje zobrazení úkolů v den jejich termínu. Odškrtnout lze jen první otevřený řádek; další jsou náhledy a lze je ze dne odebrat."
   },
   da: {
     ed_default_priority: "Standardprioritet",
@@ -4078,7 +4100,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Lad dem være",
     ed_plan_carry_suggest: "Tilbyd at overføre dem",
     ed_plan_carry_auto: "Overfør dem automatisk",
-    ed_plan_include_due: "Vis opgaver på den dag, de forfalder"
+    ed_plan_include_due: "Vis opgaver på den dag, de forfalder",
+    ed_plan_show_occurrences: "Vis tilbagevendende opgaver på dagene for de næste gange",
+    ed_plan_show_occurrences_hint: "Kræver, at opgaver vises på deres forfaldsdag. Kun den første åbne række kan krydses af; de senere er forhåndsvisninger og kan fjernes fra deres dag."
   },
   no: {
     ed_default_priority: "Standardprioritet",
@@ -4417,7 +4441,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "La dem stå",
     ed_plan_carry_suggest: "Tilby å flytte dem over",
     ed_plan_carry_auto: "Flytt dem over automatisk",
-    ed_plan_include_due: "Vis oppgaver på dagen de forfaller"
+    ed_plan_include_due: "Vis oppgaver på dagen de forfaller",
+    ed_plan_show_occurrences: "Vis gjentakende oppgaver på dagene for de neste gangene",
+    ed_plan_show_occurrences_hint: "Krever at oppgaver vises på forfallsdagen. Bare den første åpne raden kan krysses av; de senere er forhåndsvisninger og kan tas bort fra dagen sin."
   },
   fi: {
     ed_default_priority: "Oletusprioriteetti",
@@ -4756,7 +4782,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Jätä ne",
     ed_plan_carry_suggest: "Tarjoa siirtoa",
     ed_plan_carry_auto: "Siirrä automaattisesti",
-    ed_plan_include_due: "Näytä tehtävät eräpäivänään"
+    ed_plan_include_due: "Näytä tehtävät eräpäivänään",
+    ed_plan_show_occurrences: "Näytä toistuvat tehtävät tulevien kertojen päivinä",
+    ed_plan_show_occurrences_hint: "Edellyttää, että tehtävät näytetään eräpäivänään. Vain ensimmäisen avoimen rivin voi kuitata; myöhemmät ovat esikatseluja ja ne voi poistaa päivältään."
   },
   hu: {
     ed_default_priority: "Alapértelmezett prioritás",
@@ -5095,7 +5123,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Hagyd őket",
     ed_plan_carry_suggest: "Áthozatal felajánlása",
     ed_plan_carry_auto: "Automatikus áthozatal",
-    ed_plan_include_due: "Feladatok megjelenítése a határidejük napján"
+    ed_plan_include_due: "Feladatok megjelenítése a határidejük napján",
+    ed_plan_show_occurrences: "Ismétlődő feladatok megjelenítése a következő alkalmak napjain",
+    ed_plan_show_occurrences_hint: "Csak akkor működik, ha a feladatok a határidejük napján látszanak. Csak az első nyitott sor pipálható ki; a későbbiek előnézetek, és levehetők a napjukról."
   },
   de: {
     ed_default_priority: "Standard-Priorität",
@@ -5434,7 +5464,9 @@ var ui_translations_default = {
     ed_plan_carry_off: "Stehen lassen",
     ed_plan_carry_suggest: "Übernahme anbieten",
     ed_plan_carry_auto: "Automatisch übernehmen",
-    ed_plan_include_due: "Aufgaben an ihrem Fälligkeitstag anzeigen"
+    ed_plan_include_due: "Aufgaben an ihrem Fälligkeitstag anzeigen",
+    ed_plan_show_occurrences: "Wiederkehrende Aufgaben an den Tagen ihrer kommenden Termine anzeigen",
+    ed_plan_show_occurrences_hint: "Nur zusammen mit Aufgaben an ihrem Fälligkeitstag. Abgehakt wird nur die erste offene Zeile; die späteren sind Vorschauen und lassen sich von ihrem Tag nehmen."
   }
 };
 
@@ -14493,7 +14525,7 @@ var HomeTasksDayPlanCard = class extends TasksCardBase {
         if (date) this._planWrite("home_tasks/plan_task", { ...move, date });
       });
     }
-    if (row.kind === "planned") {
+    if (row.kind === "planned" || row.kind === "occurrence") {
       button("plan-remove-btn", this._t("plan_remove"), () => this._planWrite("home_tasks/unplan_task", { ...ref, date: day.date }));
     } else {
       buttons.push(this._el("span", { className: "plan-due-hint", textContent: this._t("plan_due_hint") }));
@@ -16222,7 +16254,6 @@ var HomeTasksCardEditor = class extends EditorBase {
       makeSection("defaults", "mdi:account-check-outline", "ed_sec_defaults", [
         sortField,
         makeToggle("overdue-first", "ed_overdue_first", "overdue_first", false),
-        makeToggle("five-priorities", "ed_five_priorities", "five_priorities", false),
         ...col.list_id && !col.entity_id ? [this._buildTodoSortField(col)] : [],
         // Defaults live with the list, native or external, so they apply
         // however the task is created - card, voice, service or todo entity.
@@ -16262,6 +16293,9 @@ var HomeTasksCardEditor = class extends EditorBase {
       makeSection("config", "mdi:tune", "ed_sec_display", [
         detailFields,
         makeToggle("show-move", "ed_show_move", "show_move", true),
+        // Which priority buttons the details offer: a feature of the task
+        // here, not a default for new tasks.
+        makeToggle("five-priorities", "ed_five_priorities", "five_priorities", false),
         offeredPersons
       ]),
       this._buildSectionsEditor(col),
@@ -16806,20 +16840,26 @@ var HomeTasksDayPlanCardEditor = class extends EditorBase {
     if (planInfo) {
       const saveSetting = (key, value) => {
         if (!planInfo._savedSettings) {
-          planInfo._savedSettings = { carry_over: planInfo.carry_over, include_due: planInfo.include_due };
+          planInfo._savedSettings = {
+            carry_over: planInfo.carry_over,
+            include_due: planInfo.include_due,
+            show_occurrences: planInfo.show_occurrences
+          };
         }
         planInfo[key] = value;
         const seq = planInfo._settingsSeq = (planInfo._settingsSeq || 0) + 1;
         planInfo._settingsError = null;
         this._render();
-        const both = {
+        const all = {
           carry_over: planInfo.carry_over || "suggest",
-          include_due: planInfo.include_due !== false
+          include_due: planInfo.include_due !== false,
+          show_occurrences: planInfo.show_occurrences === true
         };
-        this._settingsWrite = (this._settingsWrite || Promise.resolve()).then(() => this._hass.callWS({ type: "home_tasks/set_plan_settings", plan: planInfo.id, ...both }).then((info) => {
+        this._settingsWrite = (this._settingsWrite || Promise.resolve()).then(() => this._hass.callWS({ type: "home_tasks/set_plan_settings", plan: planInfo.id, ...all }).then((info) => {
           planInfo._savedSettings = {
             carry_over: info ? info.carry_over : planInfo.carry_over,
-            include_due: info ? info.include_due : planInfo.include_due
+            include_due: info ? info.include_due : planInfo.include_due,
+            show_occurrences: info ? info.show_occurrences : planInfo.show_occurrences
           };
           if (seq === planInfo._settingsSeq) {
             Object.assign(planInfo, planInfo._savedSettings);
@@ -16845,12 +16885,23 @@ var HomeTasksDayPlanCardEditor = class extends EditorBase {
       dueSwitch.checked = planInfo.include_due !== false;
       dueSwitch.setAttribute("aria-label", this._t("ed_plan_include_due"));
       dueSwitch.addEventListener("change", () => saveSetting("include_due", dueSwitch.checked));
+      const occurrenceSwitch = document.createElement("ha-switch");
+      occurrenceSwitch.className = "show-occurrences-switch";
+      occurrenceSwitch.checked = planInfo.show_occurrences === true;
+      occurrenceSwitch.disabled = planInfo.include_due === false;
+      occurrenceSwitch.setAttribute("aria-label", this._t("ed_plan_show_occurrences"));
+      occurrenceSwitch.addEventListener("change", () => saveSetting("show_occurrences", occurrenceSwitch.checked));
       settingNodes.push(
         carrySelect,
         this._el("div", { className: "toggle-row" }, [
           this._el("span", { className: "toggle-label", textContent: this._t("ed_plan_include_due") }),
           dueSwitch
-        ])
+        ]),
+        this._el("div", { className: "toggle-row" }, [
+          this._el("span", { className: "toggle-label", textContent: this._t("ed_plan_show_occurrences") }),
+          occurrenceSwitch
+        ]),
+        this._el("span", { className: "hint", textContent: this._t("ed_plan_show_occurrences_hint") })
       );
       if (planInfo._settingsError) {
         settingNodes.push(this._el("div", {
