@@ -36,6 +36,14 @@ async function flush() {
   for (let i = 0; i < 8; i++) await tick();
 }
 
+async function clickFilter(card, label) {
+  const btn = [...card.shadowRoot.querySelectorAll('.filter-btn')]
+    .find((b) => b.textContent.trim() === label);
+  assert.ok(btn, `filter button ${label} present`);
+  btn.click();
+  await tick(230);
+}
+
 function makeHass({ tasks = TASKS, sections = SECTIONS, external = false, failId = null } = {}) {
   let state = tasks.map((t) => ({ ...t }));
   const calls = [];
@@ -96,13 +104,13 @@ async function mount(colExtra = {}, options = {}) {
 const doneHeader = (card) =>
   card.shadowRoot.querySelector('.section-header[data-section-id="__done__"]');
 const deleteBtn = (card) => doneHeader(card)?.querySelector('.done-delete-btn') ?? null;
+const filterDeleteBtn = (card) => card.shadowRoot.querySelector('.filters .done-delete-btn');
 const badge = (card) => doneHeader(card)?.querySelector('.sub-badge')?.textContent.trim();
 const titles = (card) =>
   [...card.shadowRoot.querySelectorAll('.task .task-title')].map((e) => e.textContent.trim());
 const dialogOf = (card) => card.shadowRoot.querySelector('dialog.ht-confirm');
 
-async function openDialog(card) {
-  const btn = deleteBtn(card);
+async function openDialog(card, btn = deleteBtn(card) || filterDeleteBtn(card)) {
   assert.ok(btn, 'trash button present');
   btn.click();
   await tick();
@@ -217,19 +225,90 @@ describe('clear completed in the Done header', () => {
     assert.equal(deleteBtn(card), null);
   });
 
-  test('un-sectioned list shows the Done header with count and trash even for only done tasks', async () => {
+  test('Done filter in an un-sectioned list: rows directly under the filter row, trash at its right edge after sort', async () => {
     const tasks = [
       TASK({ id: 'T1', title: 'Open one', sort_order: 0 }),
       TASK({ id: 'T2', title: 'Done one', sort_order: 1, completed: true }),
     ];
     const { card, hass } = await mount({ default_filter: 'done' }, { tasks, sections: [] });
-    assert.ok(doneHeader(card), 'Done header present without sections');
-    assert.equal(badge(card), '1');
-    assert.ok(deleteBtn(card));
+    assert.equal(doneHeader(card), null, 'no redundant Done header under the Done filter');
+    assert.equal(card.shadowRoot.querySelector('.task-list .section-body'), null);
+    assert.deepEqual(titles(card), ['Done one']);
+    const row = card.shadowRoot.querySelector('.filters');
+    const kids = [...row.children];
+    assert.ok(kids.at(-1).classList.contains('done-delete-btn'), 'trash is the rightmost item');
+    assert.ok(kids.at(-2).classList.contains('sort-btn-wrapper'), 'sort sits left of the trash');
     await confirm(card, true);
     assert.deepEqual(hass.calls.find((c) => c.type === 'home_tasks/delete_completed_tasks').task_ids, ['T2']);
     assert.ok(card.shadowRoot.querySelector('.task-list .empty-state'), 'empty state once the last done task is gone');
     assert.equal(doneHeader(card), null);
+    assert.equal(filterDeleteBtn(card), null);
+  });
+
+  test('Done filter in a sectioned list with hide_empty_sections: rows flat, filter-row trash with sort to its left', async () => {
+    const { card, hass } = await mount({ default_filter: 'done', hide_empty_sections: true });
+    assert.equal(doneHeader(card), null);
+    assert.deepEqual(
+      [...card.shadowRoot.querySelectorAll('.section-header .section-name')].map((e) => e.textContent),
+      [],
+    );
+    assert.deepEqual(titles(card), ['Buy milk', 'Call back', 'Take out the bins']);
+    const kids = [...card.shadowRoot.querySelector('.filters').children];
+    assert.ok(kids.at(-1).classList.contains('done-delete-btn'));
+    assert.ok(kids.at(-2).classList.contains('sort-btn-wrapper'));
+    const dlg = await openDialog(card, filterDeleteBtn(card));
+    assert.match(dlg.querySelector('.ht-confirm-msg').textContent, /Delete all 2 completed tasks\?.*recurring/);
+    dlg.querySelector('.ht-confirm-btn.primary').click();
+    await flush();
+    assert.deepEqual(
+      [...hass.calls.find((c) => c.type === 'home_tasks/delete_completed_tasks').task_ids].sort(),
+      ['T2', 'T3'],
+    );
+    assert.deepEqual(titles(card), ['Take out the bins']);
+    assert.equal(filterDeleteBtn(card), null, 'hidden when only recurring done tasks remain');
+  });
+
+  test('Done filter with sections visible keeps section headers, Done header and its trash', async () => {
+    const { card, hass } = await mount({ default_filter: 'done' });
+    assert.deepEqual(
+      [...card.shadowRoot.querySelectorAll('.section-header .section-name')].map((e) => e.textContent),
+      ['Kitchen', 'Garden', 'Done'],
+    );
+    assert.ok(doneHeader(card));
+    assert.equal(badge(card), '3');
+    assert.ok(deleteBtn(card), 'trash stays in the Done header');
+    assert.equal(filterDeleteBtn(card), null, 'no trash in the filter row');
+    assert.deepEqual(titles(card), ['Buy milk', 'Call back', 'Take out the bins']);
+    await confirm(card, true);
+    assert.deepEqual(
+      [...hass.calls.find((c) => c.type === 'home_tasks/delete_completed_tasks').task_ids].sort(),
+      ['T2', 'T3'],
+    );
+    assert.equal(badge(card), '1');
+    assert.equal(deleteBtn(card), null, 'hidden when only the recurring task remains');
+  });
+
+  test('switching between All and Done moves the trash between Done header and filter row', async () => {
+    const { card } = await mount({ hide_empty_sections: true });
+    assert.ok(deleteBtn(card), 'header trash under All');
+    assert.equal(filterDeleteBtn(card), null);
+
+    await clickFilter(card, 'Done');
+    assert.equal(doneHeader(card), null);
+    assert.equal(deleteBtn(card), null);
+    assert.ok(filterDeleteBtn(card), 'filter-row trash under Done');
+    assert.deepEqual(titles(card), ['Buy milk', 'Call back', 'Take out the bins']);
+
+    await clickFilter(card, 'All');
+    assert.ok(deleteBtn(card), 'header trash returns under All');
+    assert.equal(filterDeleteBtn(card), null);
+  });
+
+  test('Done filter with hidden filters and hidden empty sections keeps the clear action right-aligned', async () => {
+    const { card } = await mount({ default_filter: 'done', show_filters: false, hide_empty_sections: true });
+    assert.equal(doneHeader(card), null);
+    assert.equal(card.shadowRoot.querySelector('.filters .filter-btn'), null);
+    assert.ok(filterDeleteBtn(card), 'trash still available when filter buttons are hidden');
   });
 
   test('un-sectioned list with only open tasks stays header-free', async () => {

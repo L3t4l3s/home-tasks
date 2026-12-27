@@ -5671,15 +5671,18 @@ export class TasksCardBase extends HTMLElement {
         --mdc-icon-size: 16px; color: inherit;
         transition: transform 0.2s; flex-shrink: 0; opacity: 0.7;
       }
-      .section-header .done-delete-btn {
+      .done-delete-btn {
         display: inline-flex; align-items: center; justify-content: center;
-        background: none; border: none; padding: 2px; margin: 0; border-radius: 4px;
-        color: inherit; cursor: pointer; flex-shrink: 0; opacity: 0.75; font: inherit;
+        background: none; border: none; padding: 4px; margin: 0; border-radius: 4px;
+        color: var(--todo-secondary-text); cursor: pointer; flex-shrink: 0; opacity: 0.75; font: inherit;
       }
-      .section-header .done-delete-btn:hover {
+      .done-delete-btn ha-icon { --mdc-icon-size: 18px; color: inherit; flex-shrink: 0; }
+      .section-header .done-delete-btn { padding: 2px; color: inherit; }
+      .section-header .done-delete-btn ha-icon { --mdc-icon-size: 16px; }
+      .done-delete-btn:hover {
         color: var(--todo-error); opacity: 1; background: rgba(244, 67, 54, 0.12);
       }
-      .section-header .done-delete-btn:disabled { opacity: 0.4; cursor: default; }
+      .done-delete-btn:disabled { opacity: 0.4; cursor: default; }
       .section-header.collapsed .section-caret { transform: rotate(-90deg); }
       .section-body { display: flex; flex-direction: column; gap: 6px; }
       .section-body.collapsed,

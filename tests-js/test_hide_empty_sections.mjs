@@ -114,14 +114,14 @@ describe('hide_empty_sections rendering', () => {
     assert.deepEqual(titles(card).sort(), ['Bin bags', 'Take out the bins', 'Water the plants']);
   });
 
-  test('Done filter: no named section stays when none has a done task there', async () => {
+  test('Done filter: empty sections hide only with the option on, otherwise all headers show', async () => {
     const card = await mount({ hide_empty_sections: true, default_filter: 'done' });
-    assert.deepEqual(sectionNames(card), ['Done']);
-    assert.deepEqual(sectionIds(card), ['__done__']);
+    assert.deepEqual(sectionNames(card), []);
     assert.deepEqual(titles(card), ['Sort the recycling']);
 
     const off = await mount({ hide_empty_sections: false, default_filter: 'done' });
     assert.deepEqual(sectionNames(off), ['Indoors', 'Outdoors', 'Garage', 'Done']);
+    assert.deepEqual(titles(off), ['Sort the recycling']);
   });
 
   test('switching filters by click updates which sections are shown', async () => {
@@ -132,7 +132,7 @@ describe('hide_empty_sections rendering', () => {
     assert.deepEqual(sectionNames(card), ['Indoors', 'Outdoors']);
 
     await clickFilter(card, 'Done');
-    assert.deepEqual(sectionNames(card), ['Done']);
+    assert.deepEqual(sectionNames(card), []);
     assert.deepEqual(titles(card), ['Sort the recycling']);
 
     await clickFilter(card, 'All');

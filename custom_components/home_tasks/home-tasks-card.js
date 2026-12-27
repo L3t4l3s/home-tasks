@@ -11381,15 +11381,18 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
         --mdc-icon-size: 16px; color: inherit;
         transition: transform 0.2s; flex-shrink: 0; opacity: 0.7;
       }
-      .section-header .done-delete-btn {
+      .done-delete-btn {
         display: inline-flex; align-items: center; justify-content: center;
-        background: none; border: none; padding: 2px; margin: 0; border-radius: 4px;
-        color: inherit; cursor: pointer; flex-shrink: 0; opacity: 0.75; font: inherit;
+        background: none; border: none; padding: 4px; margin: 0; border-radius: 4px;
+        color: var(--todo-secondary-text); cursor: pointer; flex-shrink: 0; opacity: 0.75; font: inherit;
       }
-      .section-header .done-delete-btn:hover {
+      .done-delete-btn ha-icon { --mdc-icon-size: 18px; color: inherit; flex-shrink: 0; }
+      .section-header .done-delete-btn { padding: 2px; color: inherit; }
+      .section-header .done-delete-btn ha-icon { --mdc-icon-size: 16px; }
+      .done-delete-btn:hover {
         color: var(--todo-error); opacity: 1; background: rgba(244, 67, 54, 0.12);
       }
-      .section-header .done-delete-btn:disabled { opacity: 0.4; cursor: default; }
+      .done-delete-btn:disabled { opacity: 0.4; cursor: default; }
       .section-header.collapsed .section-caret { transform: rotate(-90deg); }
       .section-body { display: flex; flex-direction: column; gap: 6px; }
       .section-body.collapsed,
@@ -12926,7 +12929,17 @@ var HomeTasksCard = class extends TasksCardBase {
     const personChips = this._personMode(colIdx, "filter") === "off" ? null : this._buildColumnPersonChips(col, cs, colIdx);
     const sortInTagRow = hideFilters && tagChips !== null && sortBtnWrapper !== null;
     const sortInPersonRow = hideFilters && tagChips === null && personChips !== null && sortBtnWrapper !== null;
-    const filters = this._buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx);
+    const sections = cs.sections || [];
+    const doneFilterFlat = cs.filter === "done" && (sections.length === 0 || col.hide_empty_sections === true);
+    const doneFilterDelete = col.view_mode !== "tiles" && doneFilterFlat && filteredTasks.some((t) => t.completed && !this._isRecurringTask(t));
+    const filters = this._buildColumnFilterRow(
+      hideFilters,
+      sortBtnWrapper,
+      sortInTagRow,
+      sortInPersonRow,
+      colIdx,
+      doneFilterDelete
+    );
     const tagChipsEl = tagChips && sortInTagRow ? this._el("div", { className: "tag-chips-row" }, [tagChips, sortBtnWrapper]) : tagChips;
     const personChipsEl = personChips && sortInPersonRow ? this._el("div", { className: "person-chips-row" }, [personChips, sortBtnWrapper]) : personChips;
     const isTiles = col.view_mode === "tiles";
@@ -13543,7 +13556,7 @@ var HomeTasksCard = class extends TasksCardBase {
     });
     return chip;
   }
-  _buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx) {
+  _buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx, showDoneDelete = false) {
     const col = this._config.columns[colIdx];
     const autoDelete = col.auto_delete_completed === true;
     const dueSoonEnabled = col.show_due_soon_filter === true;
@@ -13553,6 +13566,10 @@ var HomeTasksCard = class extends TasksCardBase {
       if (sortBtnWrapper && !sortInTagRow && !sortInPersonRow) {
         children.push(this._el("div", { className: "filter-spacer" }));
         children.push(sortBtnWrapper);
+      }
+      if (showDoneDelete) {
+        if (children.length === 0) children.push(this._el("div", { className: "filter-spacer" }));
+        children.push(this._buildDoneDeleteButton(colIdx));
       }
     } else {
       if (autoDelete) {
@@ -13572,6 +13589,7 @@ var HomeTasksCard = class extends TasksCardBase {
       }
       children.push(this._el("div", { className: "filter-spacer" }));
       if (sortBtnWrapper) children.push(sortBtnWrapper);
+      if (showDoneDelete) children.push(this._buildDoneDeleteButton(colIdx));
     }
     return children.length > 0 ? this._el("div", { className: "filters" }, children) : null;
   }
@@ -13604,11 +13622,14 @@ var HomeTasksCard = class extends TasksCardBase {
       return this._buildTaskSearchResults(activeQuery, colIdx);
     }
     const sections = (cs.sections || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const doneFilterFlat = cs.filter === "done" && (sections.length === 0 || col.hide_empty_sections === true);
     const taskListChildren = [];
     if (filteredTasks.length === 0) {
       taskListChildren.push(
         this._el("div", { className: "empty-state", textContent: this._t("empty") })
       );
+    } else if (doneFilterFlat) {
+      for (const task of filteredTasks) taskListChildren.push(this._buildTask(task, colIdx));
     } else if (sections.length === 0) {
       const openTasks = filteredTasks.filter((t) => !t.completed);
       const doneTasks = filteredTasks.filter((t) => t.completed);
@@ -13835,20 +13856,7 @@ var HomeTasksCard = class extends TasksCardBase {
       header.appendChild(this._el("span", { className: "sub-badge", textContent: String(count) }));
     }
     if (isDone && deletableCount > 0) {
-      const delBtn = this._el("button", {
-        className: "done-delete-btn",
-        type: "button",
-        title: this._t("delete_completed"),
-        "aria-label": this._t("delete_completed")
-      });
-      const delIcon = document.createElement("ha-icon");
-      delIcon.setAttribute("icon", "mdi:delete-outline");
-      delBtn.appendChild(delIcon);
-      delBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this._deleteCompletedTasks(colIdx);
-      });
-      header.appendChild(delBtn);
+      header.appendChild(this._buildDoneDeleteButton(colIdx));
     }
     const caret = document.createElement("ha-icon");
     caret.setAttribute("icon", "mdi:chevron-down");
@@ -13933,6 +13941,22 @@ var HomeTasksCard = class extends TasksCardBase {
   }
   _isRecurringTask(task) {
     return !!(task && task.recurrence_enabled && task.recurrence_unit);
+  }
+  _buildDoneDeleteButton(colIdx) {
+    const btn = this._el("button", {
+      className: "done-delete-btn",
+      type: "button",
+      title: this._t("delete_completed"),
+      "aria-label": this._t("delete_completed")
+    });
+    const icon = document.createElement("ha-icon");
+    icon.setAttribute("icon", "mdi:delete-outline");
+    btn.appendChild(icon);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this._deleteCompletedTasks(colIdx);
+    });
+    return btn;
   }
   // Deletes the non-recurring tasks currently visible under the Done header.
   // Completed recurring tasks stay: they are only waiting to reopen. A
