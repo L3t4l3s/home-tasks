@@ -783,7 +783,7 @@ def _build_external_task(hass: HomeAssistant, entry_id: str, entity_id: str, tas
         return None
     try:
         from .provider_adapters import _get_external_todo_items
-        items = _get_external_todo_items(hass, entity_id)
+        items = _get_external_todo_items(hass, entity_id, include_sub_tasks=True)
         from .websocket_api import _merge_tasks_with_overlays
         merged = _merge_tasks_with_overlays(items, store)
     except Exception as err:  # noqa: BLE001
@@ -800,10 +800,12 @@ def _build_external_task(hass: HomeAssistant, entry_id: str, entity_id: str, tas
 
 def _recreate_snapshot(task: dict) -> dict:
     """What a linked recurring task is put back with if its provider side is
-    deleted while it waits to reopen (issue #88): title, notes and due."""
+    deleted while it waits to reopen (issue #88): title, notes and due - and
+    priority, tags and sub-tasks where the provider holds those (CalDAV)."""
     return {
         "title": task.get("title") or "", "notes": task.get("notes") or None,
         "due_date": task.get("due_date"), "due_time": task.get("due_time"),
+        **{key: value for key, value in (task.get("_synced") or {}).items() if value},
     }
 
 
@@ -831,6 +833,7 @@ def _vanished_external_tasks(
         synthetic.append({
             "uid": uid, "summary": snap.get("title") or "", "description": snap.get("notes"),
             "due": snap.get("due_date"), "due_time": snap.get("due_time"), "status": "completed",
+            "priority": snap.get("priority"), "labels": snap.get("tags", []),
         })
     tasks = _merge_tasks_with_overlays(synthetic, store) if synthetic else []
     for task in tasks:
@@ -881,7 +884,10 @@ def _recover_external_reminder_timers(hass: HomeAssistant, entry_id: str, entity
     try:
         from .provider_adapters import _get_external_todo_items
         from .websocket_api import _merge_tasks_with_overlays
-        merged = _merge_tasks_with_overlays(_get_external_todo_items(hass, entity_id), store)
+        # With the sub-tasks: a reminder set on one while it was shown as a
+        # task of its own is still wanted.
+        merged = _merge_tasks_with_overlays(
+            _get_external_todo_items(hass, entity_id, include_sub_tasks=True), store)
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Could not recover external reminders for %s: %s", entity_id, err)
         return
@@ -1833,7 +1839,7 @@ async def _async_reopen_external_task(
         return
     from .external_watch import own_change
     from .provider_adapters import GenericAdapter
-    from .websocket_api import _get_adapter, _get_overlay_store
+    from .websocket_api import _get_adapter, _get_overlay_store, async_reset_external_sub_tasks
     adapter = _get_adapter(hass, entity_id) or GenericAdapter(hass, entity_id, {})
     # A linked list's due date is not advanced at completion (the provider
     # owns it), so it moves here, to the occurrence the task reopens for -
@@ -1870,10 +1876,8 @@ async def _async_reopen_external_task(
         for key in ("due_date", "due_time"):
             if unsynced and key in unsynced:
                 overlay_kwargs[key] = unsynced[key]
-        subs = task.get("sub_items") or []
-        if subs:
-            overlay_kwargs["sub_items"] = [{**s, "completed": False} for s in subs]
         await _get_overlay_store(hass, entity_id).async_set_overlay(task_uid, **overlay_kwargs)
+        await async_reset_external_sub_tasks(hass, entity_id, task_uid, task.get("sub_items") or [])
     task["completed"] = False
     task["completed_at"] = None
     task.update({k: fields[k] for k in ("due_date", "due_time") if k in fields})
@@ -1896,13 +1900,19 @@ async def _async_recreate_external_task(
     people, recurrence, section, picture, sub-tasks ...) moves to the new id.
     """
     from .external_watch import note_own_change
-    from .websocket_api import _get_overlay_store, async_create_external_task
+    from .websocket_api import (
+        _get_adapter, _get_overlay_store, async_add_external_sub_task, async_create_external_task,
+    )
 
     old_uid = task["id"]
     store = _get_overlay_store(hass, entity_id)
+    snap = store.get_overlay(old_uid).get("recreate") or {}
     create: dict = {"title": task.get("title") or ""}
     if task.get("notes"):
         create["notes"] = task["notes"]
+    for key in ("priority", "tags"):  # only there if the provider held them
+        if snap.get(key):
+            create[key] = snap[key]
     due_date = fields.get("due_date", task.get("due_date"))
     if due_date:
         create["due_date"] = due_date
@@ -1935,6 +1945,15 @@ async def _async_recreate_external_task(
     if carry:
         await store.async_set_overlay(new_uid, **carry)
     await store.async_delete_overlay(old_uid)  # only once everything is on the new id
+    adapter = _get_adapter(hass, entity_id)
+    if snap.get("sub_tasks") and adapter:
+        try:
+            if not await adapter.async_adopt_sub_tasks(old_uid, new_uid):
+                for title in snap["sub_tasks"]:
+                    await async_add_external_sub_task(hass, entity_id, new_uid, title)
+        except Exception as err:  # noqa: BLE001 - the task itself is back
+            _LOGGER.warning("Put '%s' back on %s, but not all of its sub-tasks: %s",
+                            task.get("title"), entity_id, err)
     reopened = {**task, "id": new_uid, "completed": False, "completed_at": None,
                 **{k: create[k] for k in ("due_date", "due_time") if k in create}}
     reopened.pop("_vanished", None)
@@ -1966,7 +1985,7 @@ def _recover_external_recurrence_timers(
     try:
         from .provider_adapters import _get_external_todo_items
         from .websocket_api import _merge_tasks_with_overlays
-        items = _get_external_todo_items(hass, entity_id)
+        items = _get_external_todo_items(hass, entity_id, include_sub_tasks=True)
         merged = _merge_tasks_with_overlays(items, store)
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Could not recover external recurrence for %s: %s", entity_id, err)
@@ -3179,6 +3198,7 @@ async def _async_setup_external_entry(hass: HomeAssistant, entry: ConfigEntry) -
 
     adapter = get_adapter(hass, entity_id, config_data)
     hass.data.setdefault(f"{DOMAIN}_adapters", {})[entity_id] = adapter
+    entry.async_on_unload(adapter.async_start())
 
     _LOGGER.info(
         "Linked external todo entity: %s (provider: %s)",

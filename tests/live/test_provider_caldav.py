@@ -1,12 +1,12 @@
-"""Live tests for the CalDAV/Nextcloud provider via the GenericAdapter.
+"""Live tests for the CalDAV/Nextcloud provider via the CalDavAdapter.
 
-CalDAV uses the GenericAdapter (HA's standard todo entity interface) to
-talk to Nextcloud.  We verify every CRUD path both through our merged
+Tasks go through HA's standard todo entity interface; sub-tasks, priority
+and tags straight to Nextcloud.  We verify every CRUD path both through our merged
 home_tasks view and through ``todo.get_items`` directly against the
 CalDAV entity — if Nextcloud never received the change, the second view
 catches it.
 
-For overlay-only fields (priority, tags) we also assert that the CalDAV
+For priority and tags we also assert that the CalDAV
 item's summary and description stay clean; an accidental "smuggle tags
 into the description" would show up as actual garbage in the user's
 Nextcloud tasks.
@@ -303,15 +303,11 @@ async def test_complete_via_update(
 # ---------------------------------------------------------------------------
 
 
-async def test_priority_persists_via_overlay_and_not_on_provider(
+async def test_priority_persists_and_leaves_the_text_alone(
     ws_client: HAWebSocketClient, caldav_entity: str
 ) -> None:
-    """priority is overlay-only for the generic CalDAV adapter.
-
-    CalDAV *does* have a PRIORITY field in VTODO but our GenericAdapter
-    doesn't wire it up (only Todoist's rich adapter does).  So the
-    priority must live in our overlay only, and the CalDAV task body
-    (summary, description) must stay unpolluted.
+    """Priority is PRIORITY on the server; the task's summary and
+    description must stay as they are.
     """
     await ws_client.send_command(
         "home_tasks/create_external_task",
@@ -492,10 +488,10 @@ async def test_reorder_external_tasks_overlay_only_on_caldav(
     )
 
 
-async def test_tags_persist_via_overlay_and_not_on_provider(
+async def test_tags_persist_and_leave_the_text_alone(
     ws_client: HAWebSocketClient, caldav_entity: str
 ) -> None:
-    """tags are overlay-only; CalDAV task body must stay clean."""
+    """Tags are CATEGORIES on the server; the task's text must stay clean."""
     await ws_client.send_command(
         "home_tasks/create_external_task",
         entity_id=caldav_entity,

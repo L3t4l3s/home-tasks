@@ -804,90 +804,43 @@ async def async_move_task_any(
         src_store = _get_store(hass, src_list_id)
         task_data = src_store.get_task(task_id)
     else:
-        # External source: read via adapter if available, else HA entity + overlay
-        src_overlay = _get_overlay_store(hass, src_entity_id)
-        src_adapter = _get_adapter(hass, src_entity_id)
-        overlay = src_overlay.get_overlay(task_id)
-
-        if src_adapter and not isinstance(src_adapter, GenericAdapter):
-            # Rich adapter (e.g. Todoist) — read from provider API + overlay merge
-            adapter_items = await src_adapter.async_read_tasks()
-            merged = _merge_tasks_with_adapter_data(
-                adapter_items, src_overlay, src_adapter.capabilities,
-            )
-            item = next((t for t in merged if t.get("id") == task_id), None)
-            if item is None:
-                raise ValueError(f"Task {task_id} not found in {src_entity_id}")
-            task_data = {
-                "title": item.get("title", ""),
-                "completed": item.get("completed", False),
-                "notes": item.get("notes", ""),
-                "due_date": item.get("due_date"),
-                "due_time": item.get("due_time"),
-                "priority": item.get("priority"),
-                "assigned_person": item.get("assigned_person"),
-                "assigned_persons": task_assignees(item),
-                "tags": item.get("tags", []),
-                "reminders": item.get("reminders", []),
-                "sub_items": item.get("sub_items", []),
-                "recurrence_enabled": item.get("recurrence_enabled", False),
-                "recurrence_type": item.get("recurrence_type", "interval"),
-                "recurrence_value": item.get("recurrence_value", 1),
-                "recurrence_unit": item.get("recurrence_unit"),
-                "recurrence_weekdays": item.get("recurrence_weekdays", []),
-                "recurrence_start_date": item.get("recurrence_start_date"),
-                "recurrence_time": item.get("recurrence_time"),
-                "recurrence_end_type": item.get("recurrence_end_type", "none"),
-                "recurrence_end_date": item.get("recurrence_end_date"),
-                "recurrence_max_count": item.get("recurrence_max_count"),
-                "recurrence_remaining_count": item.get("recurrence_remaining_count"),
-                "recurrence_month_pattern": item.get("recurrence_month_pattern"),
-                "recurrence_day_of_month": item.get("recurrence_day_of_month"),
-                "recurrence_nth_week": item.get("recurrence_nth_week"),
-                "recurrence_anniversary": item.get("recurrence_anniversary"),
-                "recurrence_anchor": item.get("recurrence_anchor", "completion"),
-                "completed_at": item.get("completed_at"),
-                "history": item.get("history", []),
-                "image_url": item.get("image_url"),
-            }
-        else:
-            # Generic path — HA entity + overlay
-            items = _get_external_todo_items(hass, src_entity_id)
-            item = next((i for i in items if (i.get("uid") or "") == task_id), None)
-            if item is None:
-                raise ValueError(f"Task {task_id} not found in {src_entity_id}")
-            task_data = {
-                "title": item.get("summary") or "",
-                "completed": item.get("status") == "completed",
-                "notes": item.get("description") or "",
-                "due_date": item.get("due"),
-                "due_time": item.get("due_time") or overlay.get("due_time"),
-                "priority": overlay.get("priority"),
-                "assigned_person": overlay.get("assigned_person"),
-                "assigned_persons": task_assignees(overlay),
-                "tags": overlay.get("tags", []),
-                "reminders": overlay.get("reminders", []),
-                "sub_items": overlay.get("sub_items", []),
-                "recurrence_enabled": overlay.get("recurrence_enabled", False),
-                "recurrence_type": overlay.get("recurrence_type", "interval"),
-                "recurrence_value": overlay.get("recurrence_value", 1),
-                "recurrence_unit": overlay.get("recurrence_unit"),
-                "recurrence_weekdays": overlay.get("recurrence_weekdays", []),
-                "recurrence_start_date": overlay.get("recurrence_start_date"),
-                "recurrence_time": overlay.get("recurrence_time"),
-                "recurrence_end_type": overlay.get("recurrence_end_type", "none"),
-                "recurrence_end_date": overlay.get("recurrence_end_date"),
-                "recurrence_max_count": overlay.get("recurrence_max_count"),
-                "recurrence_remaining_count": overlay.get("recurrence_remaining_count"),
-                "recurrence_month_pattern": overlay.get("recurrence_month_pattern"),
-                "recurrence_day_of_month": overlay.get("recurrence_day_of_month"),
-                "recurrence_nth_week": overlay.get("recurrence_nth_week"),
-                "recurrence_anniversary": overlay.get("recurrence_anniversary"),
-                "recurrence_anchor": overlay.get("recurrence_anchor", "completion"),
-                "completed_at": overlay.get("completed_at"),
-                "history": overlay.get("history", []),
-                "image_url": overlay.get("image_url"),
-            }
+        # External source: the merged view, as the card shows it
+        merged, src_overlay = await _async_get_external_tasks(hass, src_entity_id)
+        item = next((t for t in merged if t.get("id") == task_id), None)
+        if item is None:
+            raise ValueError(f"Task {task_id} not found in {src_entity_id}")
+        task_data = {
+            "title": item.get("title", ""),
+            "completed": item.get("completed", False),
+            "notes": item.get("notes", ""),
+            "due_date": item.get("due_date"),
+            "due_time": item.get("due_time"),
+            "priority": item.get("priority"),
+            "assigned_person": item.get("assigned_person"),
+            "assigned_persons": task_assignees(item),
+            "tags": item.get("tags", []),
+            "reminders": item.get("reminders", []),
+            "sub_items": item.get("sub_items", []),
+            "recurrence_enabled": item.get("recurrence_enabled", False),
+            "recurrence_type": item.get("recurrence_type", "interval"),
+            "recurrence_value": item.get("recurrence_value", 1),
+            "recurrence_unit": item.get("recurrence_unit"),
+            "recurrence_weekdays": item.get("recurrence_weekdays", []),
+            "recurrence_start_date": item.get("recurrence_start_date"),
+            "recurrence_time": item.get("recurrence_time"),
+            "recurrence_end_type": item.get("recurrence_end_type", "none"),
+            "recurrence_end_date": item.get("recurrence_end_date"),
+            "recurrence_max_count": item.get("recurrence_max_count"),
+            "recurrence_remaining_count": item.get("recurrence_remaining_count"),
+            "recurrence_month_pattern": item.get("recurrence_month_pattern"),
+            "recurrence_day_of_month": item.get("recurrence_day_of_month"),
+            "recurrence_nth_week": item.get("recurrence_nth_week"),
+            "recurrence_anniversary": item.get("recurrence_anniversary"),
+            "recurrence_anchor": item.get("recurrence_anchor", "completion"),
+            "completed_at": item.get("completed_at"),
+            "history": item.get("history", []),
+            "image_url": item.get("image_url"),
+        }
 
     # --- Create task in target ---
     if tgt_is_native:
@@ -901,7 +854,11 @@ async def async_move_task_any(
             "notes": task_data.get("notes", ""),
             "due_date": task_data.get("due_date"),
             "sort_order": 0,
-            "sub_items": task_data.get("sub_items", []),
+            # A provider's uid can be longer than an id of ours may be.
+            "sub_items": [
+                sub if len(str(sub["id"])) <= 40 else {**sub, "id": str(uuid.uuid4())}
+                for sub in task_data.get("sub_items", [])
+            ],
             "priority": task_data.get("priority"),
             "due_time": task_data.get("due_time"),
             "reminders": task_data.get("reminders", []),
@@ -998,16 +955,24 @@ async def async_move_task_any(
             except Exception:  # noqa: BLE001
                 _LOGGER.debug("Could not sync reminders for moved task %s", new_uid)
 
-        # Create sub-tasks via adapter if supported (e.g. Todoist)
+        # Create sub-tasks via adapter if supported (Todoist, CalDAV)
         sub_items = task_data.get("sub_items", [])
+        not_created: list[dict] = []
         if new_uid and sub_items and tgt_adapter:
             for sub in sub_items:
                 sub_title = sub.get("title", "")
                 if sub_title:
                     try:
-                        await tgt_adapter.async_add_sub_task(new_uid, sub_title)
+                        sub_uid = await tgt_adapter.async_add_sub_task(new_uid, sub_title)
                     except Exception:  # noqa: BLE001
                         _LOGGER.debug("Could not create sub-task '%s' via adapter", sub_title)
+                        not_created.append(sub)
+                        continue
+                    if sub_uid and sub.get("completed"):
+                        try:
+                            await tgt_adapter.async_update_sub_task(sub_uid, completed=True)
+                        except Exception:  # noqa: BLE001
+                            _LOGGER.debug("Could not tick moved sub-task '%s'", sub_title)
 
         # Store ALL overlay fields on the new task so nothing is lost
         overlay_fields = {}
@@ -1018,6 +983,15 @@ async def async_move_task_any(
         # Always transfer list-type fields even if empty (to preserve cleared state)
         for field in ("tags", "reminders", "sub_items", "recurrence_weekdays"):
             overlay_fields[field] = task_data.get(field, [])
+        if getattr(tgt_adapter, "enriches_items", False) is True:
+            # What this provider took is read back from it: a local copy on
+            # top would show every sub-task twice.
+            caps = tgt_adapter.capabilities
+            if caps.can_sync_sub_items:
+                overlay_fields["sub_items"] = not_created
+            for field, synced in (("priority", caps.can_sync_priority), ("tags", caps.can_sync_labels)):
+                if synced and field not in _adapter_unsynced:
+                    overlay_fields.pop(field, None)
         # The target's own section, never the source list's id - and only
         # if it still exists after the provider round trip: a section deleted
         # meanwhile would fail the overlay write and leave a bare duplicate.
@@ -1113,6 +1087,35 @@ def _get_adapter(hass, entity_id: str) -> ProviderAdapter | None:
 
 
 
+def _merged_priority(item: dict, overlay: dict) -> int | None:
+    """The provider's priority where it reports one, else the local one. A
+    provider with three levels says "high" for urgent and critical too: the
+    level kept locally then says which it is."""
+    local, provider = overlay.get("priority"), item.get("priority")
+    if provider is None or (provider == 3 and (local or 0) > 3):
+        return local
+    return provider
+
+
+def _merged_tags(item: dict, overlay: dict) -> list[str]:
+    """The provider's tags, and those only kept locally (from before the
+    provider's were synced) until the task's tags are next edited."""
+    local = overlay.get("tags", [])
+    if not item.get("labels"):
+        return local
+    return list(dict.fromkeys([*item["labels"], *local]))[:MAX_TAGS_PER_TASK]
+
+
+def _merged_sub_items(item: dict, overlay: dict) -> list[dict]:
+    """The provider's sub-tasks, then those only kept locally, in the order
+    they were put in on a card."""
+    local = overlay.get("sub_items", [])
+    if "sub_items" not in item:
+        return local
+    place = {uid: i for i, uid in enumerate(overlay.get("sub_item_order", []))}
+    return sorted([*item["sub_items"], *local], key=lambda sub: place.get(sub["id"], len(place)))
+
+
 def _merge_tasks_with_overlays(
     external_items: list[dict],
     overlay_store: ExternalTaskOverlayStore,
@@ -1146,8 +1149,8 @@ def _merge_tasks_with_overlays(
             "notes": item.get("description") or overlay.get("notes") or "",
             "due_date": item.get("due") or overlay.get("due_date"),
             "sort_order": sort_order,
-            "sub_items": overlay.get("sub_items", []),
-            "priority": overlay.get("priority"),
+            "sub_items": _merged_sub_items(item, overlay),
+            "priority": _merged_priority(item, overlay),
             "due_time": item.get("due_time") or overlay.get("due_time"),
             "reminders": overlay.get("reminders", []),
             "recurrence_value": overlay.get("recurrence_value", 1),
@@ -1169,7 +1172,7 @@ def _merge_tasks_with_overlays(
             "completed_at": overlay.get("completed_at"),
             "assigned_person": overlay.get("assigned_person"),
             "assigned_persons": task_assignees(overlay),
-            "tags": overlay.get("tags", []),
+            "tags": _merged_tags(item, overlay),
             "history": overlay.get("history", []),
             "image_url": overlay.get("image_url"),
             # Sections live in the overlay for external lists; without
@@ -1179,6 +1182,13 @@ def _merge_tasks_with_overlays(
             # Mark as external so the card knows how to route CRUD
             "_external": True,
         }
+        if "sub_items" in item:
+            # What of these the provider holds: gone with the task, if it is
+            # deleted there (_recreate_snapshot).
+            task["_synced"] = {
+                "priority": item.get("priority"), "tags": item.get("labels", []),
+                "sub_tasks": [s["title"][:MAX_TITLE_LENGTH] for s in item["sub_items"] if s["title"]],
+            }
         tasks.append(task)
     return tasks
 
@@ -1416,8 +1426,14 @@ async def _async_all_external_lists(
     return lists
 
 
-async def _async_get_external_tasks(hass, entity_id: str) -> tuple[list[dict], ExternalTaskOverlayStore]:
-    """Read an external list and merge provider data with its local overlay."""
+async def _async_get_external_tasks(
+    hass, entity_id: str, sub_tasks_as_tasks: bool = False
+) -> tuple[list[dict], ExternalTaskOverlayStore]:
+    """Read an external list and merge provider data with its local overlay.
+
+    *sub_tasks_as_tasks*: sub-tasks the todo entity lists as tasks of their
+    own (CalDAV) are among the tasks as well.
+    """
     overlay_store = _get_overlay_store(hass, entity_id)
     adapter = _get_adapter(hass, entity_id)
 
@@ -1427,7 +1443,9 @@ async def _async_get_external_tasks(hass, entity_id: str) -> tuple[list[dict], E
             external_items, overlay_store, adapter.capabilities,
         )
     else:
-        external_items = _get_external_todo_items(hass, entity_id)
+        if adapter:
+            await adapter.async_prepare_read()
+        external_items = _get_external_todo_items(hass, entity_id, sub_tasks_as_tasks)
         features = 0
         state = hass.states.get(entity_id)
         if state and state.attributes:
@@ -1441,13 +1459,15 @@ async def _async_get_external_tasks(hass, entity_id: str) -> tuple[list[dict], E
     {
         vol.Required("type"): "home_tasks/get_external_tasks",
         vol.Required("entity_id"): _val_entity_id,
+        vol.Optional("sub_tasks_as_tasks", default=False): bool,
     }
 )
 @websocket_api.async_response
 async def ws_get_external_tasks(hass, connection, msg):
     """Get tasks from an external todo entity, merged with overlay data."""
     try:
-        tasks, overlay_store = await _async_get_external_tasks(hass, msg["entity_id"])
+        tasks, overlay_store = await _async_get_external_tasks(
+            hass, msg["entity_id"], msg["sub_tasks_as_tasks"])
         defaults = overlay_store.get_defaults()
         connection.send_result(msg["id"], {
             "tasks": tasks, "sections": overlay_store.sections,
@@ -1532,6 +1552,33 @@ async def ws_update_external_overlay(hass, connection, msg):
         _handle_error(connection, msg["id"], err)
 
 
+def _provider_sub_tasks(hass, entity_id: str, task_uid: str, sub_task_id: str) -> ProviderAdapter | None:
+    """The adapter to change this sub-task through, or None for one that is
+    kept locally - also on a provider that syncs them by now."""
+    adapter = _get_adapter(hass, entity_id)
+    if not adapter or not adapter.capabilities.can_sync_sub_items:
+        return None
+    local = _get_overlay_store(hass, entity_id).get_overlay(task_uid)["sub_items"]
+    return None if any(sub["id"] == sub_task_id for sub in local) else adapter
+
+
+async def async_reset_external_sub_tasks(hass, entity_id: str, task_uid: str, subs: list[dict]) -> None:
+    """Open the sub-tasks of a recurring task again, wherever they are kept."""
+    store = _get_overlay_store(hass, entity_id)
+    local = store.get_overlay(task_uid)["sub_items"]
+    if local:
+        await store.async_set_overlay(
+            task_uid, sub_items=[{**sub, "completed": False} for sub in local])
+    kept = {sub["id"] for sub in local}
+    for sub in subs:
+        if sub["id"] in kept or not sub.get("completed"):
+            continue
+        try:
+            await async_update_external_sub_task(hass, entity_id, task_uid, sub["id"], completed=False)
+        except Exception as err:  # noqa: BLE001 - the task itself is open again
+            _LOGGER.warning("Could not reopen sub-task '%s' on %s: %s", sub.get("title"), entity_id, err)
+
+
 async def async_add_external_sub_task(hass, entity_id: str, task_uid: str, title: str) -> dict:
     """Add a sub-task on a linked list — the provider's own where it has
     them (Todoist), the overlay otherwise.
@@ -1549,8 +1596,8 @@ async def async_update_external_sub_task(
     hass, entity_id: str, task_uid: str, sub_task_id: str, **kwargs
 ) -> dict:
     """Change a sub-task's title or completed state on a linked list."""
-    adapter = _get_adapter(hass, entity_id)
-    if adapter and adapter.capabilities.can_sync_sub_items:
+    adapter = _provider_sub_tasks(hass, entity_id, task_uid, sub_task_id)
+    if adapter:
         await adapter.async_update_sub_task(sub_task_id, **kwargs)
         return {"id": sub_task_id, **kwargs}
     return await _get_overlay_store(hass, entity_id).async_update_sub_task(
@@ -1562,8 +1609,8 @@ async def async_delete_external_sub_task(
     hass, entity_id: str, task_uid: str, sub_task_id: str
 ) -> None:
     """Remove a sub-task from a task on a linked list."""
-    adapter = _get_adapter(hass, entity_id)
-    if adapter and adapter.capabilities.can_sync_sub_items:
+    adapter = _provider_sub_tasks(hass, entity_id, task_uid, sub_task_id)
+    if adapter:
         await adapter.async_delete_sub_task(sub_task_id)
     else:
         await _get_overlay_store(hass, entity_id).async_delete_sub_task(task_uid, sub_task_id)
@@ -1594,7 +1641,7 @@ async def ws_add_external_sub_task(hass, connection, msg):
         vol.Required("type"): "home_tasks/update_external_sub_task",
         vol.Required("entity_id"): _val_entity_id,
         vol.Required("task_uid"): _val_task_uid,
-        vol.Required("sub_task_id"): _val_id,
+        vol.Required("sub_task_id"): _val_task_uid,  # the provider's own uid
         vol.Optional("title"): _val_title,
         vol.Optional("completed"): bool,
     }
@@ -1617,7 +1664,7 @@ async def ws_update_external_sub_task(hass, connection, msg):
         vol.Required("type"): "home_tasks/delete_external_sub_task",
         vol.Required("entity_id"): _val_entity_id,
         vol.Required("task_uid"): _val_task_uid,
-        vol.Required("sub_task_id"): _val_id,
+        vol.Required("sub_task_id"): _val_task_uid,  # the provider's own uid
     }
 )
 @websocket_api.async_response
@@ -1637,7 +1684,7 @@ async def ws_delete_external_sub_task(hass, connection, msg):
         vol.Required("type"): "home_tasks/reorder_external_sub_tasks",
         vol.Required("entity_id"): _val_entity_id,
         vol.Required("task_uid"): _val_task_uid,
-        vol.Required("sub_task_ids"): vol.All([_val_id], vol.Length(max=MAX_SUB_TASKS_PER_TASK)),
+        vol.Required("sub_task_ids"): vol.All([_val_task_uid], vol.Length(max=MAX_REORDER_IDS)),
     }
 )
 @websocket_api.async_response
@@ -1996,7 +2043,8 @@ async def _async_update_external_task(
         try:
             ostore = _get_overlay_store(hass, entity_id)
             merged = next(
-                (t for t in _merge_tasks_with_overlays(_get_external_todo_items(hass, entity_id), ostore)
+                (t for t in _merge_tasks_with_overlays(
+                    _get_external_todo_items(hass, entity_id, include_sub_tasks=True), ostore)
                  if str(t.get("id")) == str(task_uid)),
                 None,
             )
@@ -2220,6 +2268,11 @@ async def async_delete_external_overlay(hass, entity_id: str, task_uid: str) -> 
     from . import _cancel_recurrence, _cancel_reminders
     _cancel_reminders(hass, task_uid)
     _cancel_recurrence(hass, task_uid)
+    # The todo entity deleted the task alone; sub-tasks that are tasks of
+    # their own at the provider go too.
+    adapter = _get_adapter(hass, entity_id)
+    if getattr(adapter, "enriches_items", False) is True:
+        await adapter.async_task_deleted(task_uid)
 
 
 @websocket_api.websocket_command(

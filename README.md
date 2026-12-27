@@ -214,7 +214,7 @@ Every list is set up as its own entry of the integration. Both dashboard cards a
 | Provider | Synced with the provider |
 |----------|--------------------------|
 | **[Todoist](https://www.home-assistant.io/integrations/todoist/)** | Nearly everything: title, status, notes, due date & time, priority, labels, order, sub-tasks, assignee, recurrence, reminders |
-| **[CalDAV](https://www.home-assistant.io/integrations/caldav/)** (Nextcloud, …) | Title, status, notes, due date & time |
+| **[CalDAV](https://www.home-assistant.io/integrations/caldav/)** (Nextcloud, Baïkal, …) | Title, status, notes, due date & time, priority, tags, sub-tasks |
 | **[Google Tasks](https://www.home-assistant.io/integrations/google_tasks/)** | Title, status, notes, due date, order |
 | **[Local To-do](https://www.home-assistant.io/integrations/local_todo/)** | Title, status, notes, due date |
 | **[Bring!](https://www.home-assistant.io/integrations/bring/)** | Title, status, notes |
@@ -225,6 +225,12 @@ Anything a provider can't store — priority, tags, sub-tasks, reminders, recurr
 - **Recurrence** runs in Home Tasks for providers that have none; Todoist keeps its own.
 - **Google Tasks** — Google's API has no due times and no recurrence ([open issue](https://issuetracker.google.com/issues/36759725)); the recurrence in Google's web UI never reaches the API. Use Home Tasks' recurrence instead.
 - **Todoist** — Home Tasks talks to the Todoist API directly, with the token of your existing Todoist integration; no extra setup. Not synced: comments, attachments, Todoist sections, task duration, label colors, deadlines, favorites and saved filters.
+- **CalDAV** — sub-tasks are the server's own (`RELATED-TO`), so apps that use this standard show the same ones:
+  - Home Tasks shows a title and a checkbox per sub-task, on one level: a sub-task's sub-tasks are listed under the same task. What else the server knows about them stays there.
+  - A column with `show_sub_tasks: false` shows them as tasks of their own. Events, sensors, the calendar and day plans only have the tasks above them.
+  - Sub-tasks you already had in Home Tasks stay local, new ones go to the server. Their order is kept locally.
+  - CalDAV has no levels above high: *urgent* and *critical* reach the server as high, and Home Tasks remembers which one it was.
+  - Changes made in another app arrive when Home Assistant looks at the server, every 15 minutes.
 - **Bring!** — renaming an item makes a new one in Bring!. Home Tasks takes what it keeps locally over to it — tags, reminders, recurrence, its place on a day plan.
 
 ### Day Plans
@@ -695,7 +701,7 @@ columns:
 
 #### External: Nextcloud CalDAV
 
-Display a Nextcloud todo list in the Home Tasks card. The external provider handles title, status, due date, and description. Local overlay adds priority and tags.
+Display a Nextcloud todo list in the Home Tasks card. Title, status, notes, due date, priority, tags and sub-tasks are the ones on the server.
 
 ```yaml
 type: custom:home-tasks-card
@@ -705,7 +711,7 @@ columns:
     icon: mdi:cloud-sync
     show_priority: true
     show_tags: true
-    show_sub_tasks: false
+    show_sub_tasks: true
     show_assigned_person: false
     show_reminders: false
     show_recurrence: false

@@ -170,7 +170,8 @@ class _ExternalWatch:
         if not provider_readable(hass, entity_id):
             return  # keep the last look; nothing can be told from here
         try:
-            items = _get_external_todo_items(hass, entity_id)
+            # With the sub-tasks: a task that has become one is not gone.
+            items = _get_external_todo_items(hass, entity_id, include_sub_tasks=True)
             store = _get_overlay_store(hass, entity_id)
         except Exception:  # noqa: BLE001
             return

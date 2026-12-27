@@ -2,7 +2,8 @@
 
 Each adapter encapsulates provider-specific logic for reading, creating, updating,
 and deleting tasks.  The *GenericAdapter* uses HA's standard ``todo`` entity
-interface (the current behaviour for CalDAV, Google Tasks, etc.).  The
+interface (Google Tasks, Bring!, etc.).  The *CalDavAdapter* (caldav_adapter.py)
+adds sub-tasks, priority and tags to it, straight from the CalDAV server.  The
 *TodoistAdapter* talks directly to the Todoist REST API via ``todoist-api-python``
 to achieve full bidirectional sync for priority, labels, order, sub-tasks,
 assignee, recurrence and reminders.
@@ -16,6 +17,7 @@ import re
 import time
 from abc import ABC, abstractmethod
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import date as _date_cls, datetime as dt, timedelta
 from typing import Any
@@ -268,6 +270,9 @@ def get_adapter(
             "Todoist token not available for %s – falling back to generic adapter",
             entity_id,
         )
+    if provider_type == "caldav":
+        from .caldav_adapter import CalDavAdapter  # noqa: WPS433 - it builds on this module
+        return CalDavAdapter(hass, entity_id, config_data)
     return GenericAdapter(hass, entity_id, config_data)
 
 
@@ -281,6 +286,9 @@ class ProviderAdapter(ABC):
 
     provider_type: str = "generic"
     capabilities: ProviderCapabilities = ProviderCapabilities()
+    # True for an adapter that lays more fields over the todo entity's own
+    # items (enrich_items) instead of reading the whole list itself.
+    enriches_items: bool = False
 
     def __init__(
         self,
@@ -291,6 +299,21 @@ class ProviderAdapter(ABC):
         self._hass = hass
         self._entity_id = entity_id
         self._config_data = config_data
+
+    def async_start(self) -> Callable[[], None]:
+        """The list was set up. Returns what to call when it is unloaded."""
+        return lambda: None
+
+    async def async_prepare_read(self) -> None:
+        """Called before the todo entity's items are read for an answer."""
+
+    async def async_task_deleted(self, task_uid: str) -> None:
+        """A task was deleted through the todo entity, not this adapter."""
+
+    async def async_adopt_sub_tasks(self, old_uid: str, new_uid: str) -> bool:
+        """A task was put back under a new uid. *True* if sub-tasks the
+        provider still has were moved there."""
+        return False
 
     # -- Task CRUD ----------------------------------------------------------
 
@@ -359,7 +382,7 @@ class GenericAdapter(ProviderAdapter):
     # -- reads --------------------------------------------------------------
 
     async def async_read_tasks(self) -> list[dict]:
-        return _get_external_todo_items(self._hass, self._entity_id)
+        return _get_external_todo_items(self._hass, self._entity_id, include_sub_tasks=True)
 
     # -- writes -------------------------------------------------------------
 
@@ -1604,11 +1627,19 @@ class TodoistAdapter(ProviderAdapter):
 #  Shared helper – also used by GenericAdapter
 # ---------------------------------------------------------------------------
 
-def _get_external_todo_items(hass: HomeAssistant, entity_id: str) -> list[dict]:
+def _get_external_todo_items(
+    hass: HomeAssistant, entity_id: str, include_sub_tasks: bool = False
+) -> list[dict]:
     """Read TodoItems from an external HA todo entity and return as dicts.
 
     This is the *existing* logic extracted from websocket_api.py so both
     GenericAdapter and the fallback code can reuse it.
+
+    An adapter that knows more about the items than the entity (CalDAV) adds
+    it here, for every reader alike. Sub-tasks, which the entity lists as
+    tasks of their own, are left out then: they are in their task's
+    sub_items. *include_sub_tasks* keeps them - for whoever looks for one
+    certain uid, or tells from the list what is gone.
     """
     state = hass.states.get(entity_id)
     if state is None:
@@ -1641,6 +1672,9 @@ def _get_external_todo_items(hass: HomeAssistant, entity_id: str) -> list[dict]:
                     "due_time": due_time,
                     "description": item.description,
                 })
+            adapter = hass.data.get(f"{DOMAIN}_adapters", {}).get(entity_id)
+            if getattr(adapter, "enriches_items", False) is True:
+                return adapter.enrich_items(result, include_sub_tasks)
             return result
 
     raise ValueError(f"Cannot read todo items from entity: {entity_id}")

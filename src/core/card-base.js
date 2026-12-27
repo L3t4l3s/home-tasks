@@ -537,7 +537,12 @@ export class TasksCardBase extends HTMLElement {
       if (col.entity_id) {
         // External column — fetch from external entity + overlay
         this._loadListDefaults(col.entity_id);
-        const r = await this._callWs("home_tasks/get_external_tasks", { entity_id: col.entity_id });
+        // A column that hides sub-tasks gets the ones its provider keeps as
+        // tasks (CalDAV) as tasks: nothing would show them otherwise.
+        const r = await this._callWs("home_tasks/get_external_tasks", {
+          entity_id: col.entity_id,
+          ...(_detailFieldOn(col, "sub_tasks") ? {} : { sub_tasks_as_tasks: true }),
+        });
         cs.tasks = r?.tasks ?? [];
         cs.sections = r?.sections ?? [];
         cs.tagCatalog = r?.tag_catalog ?? [];

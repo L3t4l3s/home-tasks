@@ -6776,7 +6776,10 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
       const kept = sources ? { tasks: cs.tasks, sections: cs.sections, tagCatalog: cs.tagCatalog } : null;
       if (col.entity_id) {
         this._loadListDefaults(col.entity_id);
-        const r = await this._callWs("home_tasks/get_external_tasks", { entity_id: col.entity_id });
+        const r = await this._callWs("home_tasks/get_external_tasks", {
+          entity_id: col.entity_id,
+          ..._detailFieldOn(col, "sub_tasks") ? {} : { sub_tasks_as_tasks: true }
+        });
         cs.tasks = r?.tasks ?? [];
         cs.sections = r?.sections ?? [];
         cs.tagCatalog = r?.tag_catalog ?? [];

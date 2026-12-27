@@ -59,6 +59,8 @@ OVERLAY_FIELDS = (
     "tags",
     "reminders",
     "sub_items",
+    # The order of sub-tasks the provider holds but cannot order (CalDAV).
+    "sub_item_order",
     "sort_order",
     "recurrence_enabled",
     "recurrence_type",
@@ -103,6 +105,7 @@ def _empty_overlay() -> dict:
         "tags": [],
         "reminders": [],
         "sub_items": [],
+        "sub_item_order": [],
         "sort_order": 0,
         "recurrence_enabled": False,
         "recurrence_type": "interval",
@@ -140,6 +143,14 @@ def _validate_recreate(value) -> dict:
         if v is not None and not isinstance(v, str):
             raise ValueError(f"recreate.{key} must be a string or null")
         out[key] = v[:limit] if v else None
+    # Only from a provider that holds these itself (CalDAV): elsewhere the
+    # overlay has them, and moves to the new task as it is.
+    if value.get("priority"):
+        out["priority"] = validate_priority(value["priority"])
+    if value.get("tags"):
+        out["tags"] = validate_tags(value["tags"])
+    if value.get("sub_tasks"):
+        out["sub_tasks"] = [str(title)[:MAX_TITLE_LENGTH] for title in value["sub_tasks"]]
     return out
 
 
@@ -574,6 +585,10 @@ class ExternalTaskOverlayStore:
         """Validate incoming overlay fields (same rules as HomeTasksStore)."""
         if kwargs.get("recreate") is not None:
             kwargs["recreate"] = _validate_recreate(kwargs["recreate"])
+        if "sub_item_order" in kwargs:
+            order = kwargs["sub_item_order"]
+            if not isinstance(order, list) or not all(isinstance(uid, str) for uid in order):
+                raise ValueError("sub_item_order must be a list of ids")
         if "recurrence_time" in kwargs:
             kwargs["recurrence_time"] = validate_time(kwargs["recurrence_time"])
         apply_field_validators(kwargs)

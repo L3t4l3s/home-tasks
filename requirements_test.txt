@@ -7,6 +7,11 @@ freezegun==1.5.2
 gazetteer-matcher==1.1.0
 hassil==3.12.1
 home-assistant-intents==2026.10.6
+# The same for the caldav integration, and a CalDAV server for its tests.
+caldav==3.3.0a1
+icalendar==6.3.1
+vobject==0.9.9
+radicale==3.9.4
 
 # Live tests + deploy script
 paramiko>=3.0          # SSH transport used by scripts/deploy.py and live test infra

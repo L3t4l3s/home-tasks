@@ -1367,6 +1367,31 @@ describe('height-constrained list must scroll, not squeeze its children', () => 
 // ---------------------------------------------------------------------------
 
 
+describe('sub-tasks a provider keeps as tasks (CalDAV)', () => {
+  async function asked(colExtra) {
+    const { HomeTasksCard } = await loadCard({ force: true });
+    const calls = [];
+    const hass = makeRecordingHass({
+      'home_tasks/get_lists': { lists: [] },
+      'home_tasks/get_external_lists': { external_lists: [] },
+      'home_tasks/get_external_tasks': (msg) => { calls.push(msg); return { tasks: [] }; },
+    });
+    const card = new HomeTasksCard();
+    card.setConfig({ columns: [{ entity_id: 'todo.cloud', ...colExtra }] });
+    card.hass = hass;
+    await flush(card);
+    return calls[0];
+  }
+
+  test('a column showing sub-tasks has them under their task only', async () => {
+    assert.equal('sub_tasks_as_tasks' in await asked({}), false);
+  });
+
+  test('a column hiding sub-tasks asks for them as tasks', async () => {
+    assert.equal((await asked({ show_sub_tasks: false })).sub_tasks_as_tasks, true);
+  });
+});
+
 describe('show_add_due column option', () => {
   async function setup(colExtra, extra = {}) {
     const { HomeTasksCard } = await loadCard({ force: true });
