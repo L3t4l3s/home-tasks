@@ -714,7 +714,18 @@ export class HomeTasksCard extends TasksCardBase {
     const sortInTagRow = hideFilters && tagChips !== null && sortBtnWrapper !== null;
     const sortInPersonRow = hideFilters && tagChips === null && personChips !== null && sortBtnWrapper !== null;
 
-    const filters = this._buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx);
+    // Under the Done filter the list shows completed tasks directly, with no
+    // Done header, only when there are no sections or the empty sections are
+    // hidden. The delete action then sits at the right end of the filter row,
+    // after any other right-aligned control (e.g. sort).
+    const sections = cs.sections || [];
+    const doneFilterFlat = cs.filter === "done"
+      && (sections.length === 0 || col.hide_empty_sections === true);
+    const doneFilterDelete = col.view_mode !== "tiles" && doneFilterFlat
+      && filteredTasks.some((t) => t.completed && !this._isRecurringTask(t));
+    const filters = this._buildColumnFilterRow(
+      hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx, doneFilterDelete,
+    );
     const tagChipsEl = (tagChips && sortInTagRow)
       ? this._el("div", { className: "tag-chips-row" }, [tagChips, sortBtnWrapper])
       : tagChips;
@@ -1384,7 +1395,7 @@ export class HomeTasksCard extends TasksCardBase {
     return chip;
   }
 
-  _buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx) {
+  _buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx, showDoneDelete = false) {
     const col = this._config.columns[colIdx];
     const autoDelete = col.auto_delete_completed === true;
     const dueSoonEnabled = col.show_due_soon_filter === true;
@@ -1398,6 +1409,10 @@ export class HomeTasksCard extends TasksCardBase {
       if (sortBtnWrapper && !sortInTagRow && !sortInPersonRow) {
         children.push(this._el("div", { className: "filter-spacer" }));
         children.push(sortBtnWrapper);
+      }
+      if (showDoneDelete) {
+        if (children.length === 0) children.push(this._el("div", { className: "filter-spacer" }));
+        children.push(this._buildDoneDeleteButton(colIdx));
       }
     } else {
       if (autoDelete) {
@@ -1419,6 +1434,7 @@ export class HomeTasksCard extends TasksCardBase {
       }
       children.push(this._el("div", { className: "filter-spacer" }));
       if (sortBtnWrapper) children.push(sortBtnWrapper);
+      if (showDoneDelete) children.push(this._buildDoneDeleteButton(colIdx));
     }
 
     return children.length > 0
@@ -1466,27 +1482,29 @@ export class HomeTasksCard extends TasksCardBase {
     }
 
     const sections = (cs.sections || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const doneFilterFlat = cs.filter === "done"
+      && (sections.length === 0 || col.hide_empty_sections === true);
 
     const taskListChildren = [];
     if (filteredTasks.length === 0) {
       taskListChildren.push(
         this._el("div", { className: "empty-state", textContent: this._t("empty") })
       );
+    } else if (doneFilterFlat) {
+      // No sections or empty sections hidden: under the Done filter the rows
+      // are already the completed ones, with no redundant Done header between
+      // the filter row and the rows.
+      for (const task of filteredTasks) taskListChildren.push(this._buildTask(task, colIdx));
     } else if (sections.length === 0) {
-      // Flat rendering — original behavior, plus optional Done header at the
-      // bottom for visual consistency when both open and completed are visible.
+      // Flat rendering: open tasks stay direct rows; completed tasks are
+      // collected under the Done header like in a sectioned list.
       const openTasks = filteredTasks.filter((t) => !t.completed);
       const doneTasks = filteredTasks.filter((t) => t.completed);
       for (const task of openTasks) taskListChildren.push(this._buildTask(task, colIdx));
-      if (doneTasks.length > 0 && openTasks.length > 0) {
-        taskListChildren.push(this._buildDoneHeader(colIdx));
-        for (const task of doneTasks) {
-          if (!this._isSectionCollapsed(colIdx, "__done__")) {
-            taskListChildren.push(this._buildTask(task, colIdx));
-          }
-        }
-      } else {
-        for (const task of doneTasks) taskListChildren.push(this._buildTask(task, colIdx));
+      if (doneTasks.length > 0) {
+        const collapsed = this._isSectionCollapsed(colIdx, "__done__");
+        taskListChildren.push(this._buildDoneHeader(colIdx, { collapsed, count: doneTasks.length, tasks: doneTasks }));
+        taskListChildren.push(this._buildSectionBody("__done__", doneTasks, colIdx, collapsed));
       }
     } else {
       const knownIds = new Set(sections.map((s) => s.id));
@@ -1506,6 +1524,9 @@ export class HomeTasksCard extends TasksCardBase {
       // internal flex gaps).
       for (const section of sections) {
         const tasksIn = bySection.get(section.id) || [];
+        // hide_empty_sections: skip sections with no currently visible task
+        // (after filter, preset and chip selection) - neither header nor body.
+        if (col.hide_empty_sections === true && tasksIn.length === 0) continue;
         const collapsed = this._isSectionCollapsed(colIdx, section.id);
         taskListChildren.push(this._buildSectionHeader(section, colIdx, { collapsed, count: tasksIn.length }));
         taskListChildren.push(this._buildSectionBody(section.id, tasksIn, colIdx, collapsed));
@@ -1514,7 +1535,7 @@ export class HomeTasksCard extends TasksCardBase {
       // Done at end (only if there are completed tasks)
       if (doneTasks.length > 0) {
         const collapsed = this._isSectionCollapsed(colIdx, "__done__");
-        taskListChildren.push(this._buildDoneHeader(colIdx, { collapsed, count: doneTasks.length }));
+        taskListChildren.push(this._buildDoneHeader(colIdx, { collapsed, count: doneTasks.length, tasks: doneTasks }));
         taskListChildren.push(this._buildSectionBody("__done__", doneTasks, colIdx, collapsed));
       }
     }
@@ -1729,7 +1750,7 @@ export class HomeTasksCard extends TasksCardBase {
   }
 
   _buildSectionHeader(section, colIdx, opts = {}) {
-    const { collapsed = false, count = 0, isDone = false } = opts;
+    const { collapsed = false, count = 0, isDone = false, deletableCount = 0 } = opts;
     let className = "section-header";
     if (collapsed) className += " collapsed";
     if (isDone) className += " done-header";
@@ -1744,6 +1765,9 @@ export class HomeTasksCard extends TasksCardBase {
     header.appendChild(name);
     if (count > 0) {
       header.appendChild(this._el("span", { className: "sub-badge", textContent: String(count) }));
+    }
+    if (isDone && deletableCount > 0) {
+      header.appendChild(this._buildDoneDeleteButton(colIdx));
     }
     const caret = document.createElement("ha-icon");
     caret.setAttribute("icon", "mdi:chevron-down");
@@ -1825,11 +1849,103 @@ export class HomeTasksCard extends TasksCardBase {
   }
 
   _buildDoneHeader(colIdx, opts = {}) {
+    const tasks = opts.tasks || [];
+    const deletableCount = tasks.filter((t) => !this._isRecurringTask(t)).length;
     return this._buildSectionHeader(
       { id: "__done__", name: this._t("done_section_header"), icon: "mdi:check-circle-outline" },
       colIdx,
-      { ...opts, isDone: true }
+      { ...opts, isDone: true, deletableCount }
     );
+  }
+
+  _isRecurringTask(task) {
+    return !!(task && task.recurrence_enabled && task.recurrence_unit);
+  }
+
+  _buildDoneDeleteButton(colIdx) {
+    const btn = this._el("button", {
+      className: "done-delete-btn",
+      type: "button",
+      title: this._t("delete_completed"),
+      "aria-label": this._t("delete_completed"),
+    });
+    const icon = document.createElement("ha-icon");
+    icon.setAttribute("icon", "mdi:delete-outline");
+    btn.appendChild(icon);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this._deleteCompletedTasks(colIdx);
+    });
+    return btn;
+  }
+
+  // Deletes the non-recurring tasks currently visible under the Done header.
+  // Completed recurring tasks stay: they are only waiting to reopen. A
+  // confirmation names the count and calls out recurring tasks that remain.
+  async _deleteCompletedTasks(colIdx) {
+    const pending = this._deletingCompleted || (this._deletingCompleted = new Set());
+    if (pending.has(colIdx)) return;
+    const doneTasks = this._filteredTasks(colIdx).filter((t) => t.completed);
+    const deletable = doneTasks.filter((t) => !this._isRecurringTask(t));
+    if (deletable.length === 0) return;
+    const hasRecurring = doneTasks.length > deletable.length;
+
+    pending.add(colIdx);
+    let ok = false;
+    try {
+      ok = await this._confirmDialog(
+        this._t(
+          hasRecurring ? "confirm_delete_completed_recurring" : "confirm_delete_completed",
+          String(deletable.length),
+        ),
+        this._t("delete_completed_ok"),
+      );
+      if (!ok) return;
+    } finally {
+      if (!ok) pending.delete(colIdx);
+    }
+
+    try {
+      const cs = this._columns[colIdx];
+      const ids = deletable.map((t) => String(t.id));
+      const idSet = new Set(ids);
+      const before = this._captureListFlip(colIdx);
+      for (const id of ids) before.delete(id);
+      cs.tasks = cs.tasks.filter((t) => !idSet.has(String(t.id)));
+      for (const id of ids) {
+        const stateKey = this._taskStateKey(id, colIdx);
+        this._expandedTasks.delete(stateKey);
+        if (this._editingTaskId === stateKey) this._editingTaskId = null;
+        this._taskGoneLocally(id, colIdx);
+      }
+      this._render();
+      this._applyFlip(before, colIdx, 0.22);
+
+      let failed = false;
+      if (this._isExternalCol(colIdx)) {
+        for (const id of ids) {
+          try {
+            await this._deleteTaskCmd(colIdx, id, { rethrow: true });
+          } catch (err) {
+            failed = true;
+          }
+        }
+      } else {
+        try {
+          await this._callWs("home_tasks/delete_completed_tasks", {
+            list_id: this._colListId(colIdx),
+            task_ids: ids,
+          }, { rethrow: true });
+        } catch (err) {
+          if (!this._isWsTimeout(err)) failed = true;
+        }
+      }
+      this._afterDeleteSent();
+      if (failed) this._showError(this._t("delete_completed_failed"));
+      await this._loadAllTasks();
+    } finally {
+      pending.delete(colIdx);
+    }
   }
 
   _buildTask(task, colIdx) {

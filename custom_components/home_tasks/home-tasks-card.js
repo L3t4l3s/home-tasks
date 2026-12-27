@@ -104,6 +104,11 @@ var ui_translations_default = {
     assigned_to: "Assigned people",
     nobody: "– Nobody –",
     delete_task: "Delete task",
+    delete_completed: "Delete completed tasks",
+    delete_completed_ok: "Delete",
+    confirm_delete_completed: "Delete all {0} completed tasks?",
+    confirm_delete_completed_recurring: "Delete all {0} completed tasks? Completed recurring tasks stay and will reopen at their next occurrence.",
+    delete_completed_failed: "Could not delete completed tasks",
     duplicate_task: "Duplicate",
     move_task: "Move",
     move_task_msg: 'Move "{0}" to:',
@@ -150,6 +155,8 @@ var ui_translations_default = {
     confirm_complete_msg: 'Mark "{0}" as completed?',
     confirm_complete_ok: "Complete",
     ed_compact: "Compact",
+    ed_hide_empty_sections: "Hide empty sections",
+    ed_hide_empty_sections_hint: 'List view only: hides section headings that currently have no visible tasks. Active filters such as "Open" or "Done" decide what counts as visible.',
     ed_show_tags: "Tags",
     ed_hint: "New lists can be created under Settings → Integrations → Home Tasks.",
     ed_external_lists: "External",
@@ -482,6 +489,11 @@ var ui_translations_default = {
     assigned_to: "Toegewezen personen",
     nobody: "– Niemand –",
     delete_task: "Taak verwijderen",
+    delete_completed: "Voltooide taken verwijderen",
+    delete_completed_ok: "Verwijderen",
+    confirm_delete_completed: "Alle {0} voltooide taken verwijderen?",
+    confirm_delete_completed_recurring: "Alle {0} voltooide taken verwijderen? Voltooide terugkerende taken blijven staan en openen zich bij hun volgende keer opnieuw.",
+    delete_completed_failed: "Voltooide taken konden niet worden verwijderd",
     delete_sub: "Verwijderen",
     ed_default_filter: "Standaardfilter",
     ed_list: "Lijst",
@@ -497,6 +509,8 @@ var ui_translations_default = {
     ed_show_person: "Personen",
     ed_auto_delete: "Voltooide meteen verwijderen",
     ed_compact: "Compact",
+    ed_hide_empty_sections: "Lege secties verbergen",
+    ed_hide_empty_sections_hint: "Alleen lijstweergave: verbergt sectiekoppen die momenteel geen zichtbare taken hebben. Actieve filters zoals „Open” of „Klaar” bepalen wat als zichtbaar telt.",
     ed_show_tags: "Tags",
     ed_confirm_complete: "Bevestigen voor afronden",
     ed_tap_to_complete: "Tik op rij om af te ronden",
@@ -825,6 +839,11 @@ var ui_translations_default = {
     assigned_to: "Persone assegnate",
     nobody: "– Nessuno –",
     delete_task: "Elimina attività",
+    delete_completed: "Elimina attività completate",
+    delete_completed_ok: "Elimina",
+    confirm_delete_completed: "Eliminare tutte le {0} attività completate?",
+    confirm_delete_completed_recurring: "Eliminare tutte le {0} attività completate? Le attività ricorrenti completate restano e si riapriranno alla prossima occorrenza.",
+    delete_completed_failed: "Impossibile eliminare le attività completate",
     delete_sub: "Elimina",
     ed_default_filter: "Filtro predefinito",
     ed_list: "Lista",
@@ -840,6 +859,8 @@ var ui_translations_default = {
     ed_show_person: "Persone",
     ed_auto_delete: "Elimina completate immediatamente",
     ed_compact: "Compatto",
+    ed_hide_empty_sections: "Nascondi sezioni vuote",
+    ed_hide_empty_sections_hint: "Solo vista elenco: nasconde le intestazioni delle sezioni che al momento non hanno attività visibili. I filtri attivi come “Aperte” o “Completate” decidono cosa conta come visibile.",
     ed_show_tags: "Tag",
     ed_confirm_complete: "Conferma prima di completare",
     ed_tap_to_complete: "Tocca la riga per completare",
@@ -1168,6 +1189,11 @@ var ui_translations_default = {
     assigned_to: "Przypisane osoby",
     nobody: "– Nikt –",
     delete_task: "Usuń zadanie",
+    delete_completed: "Usuń ukończone zadania",
+    delete_completed_ok: "Usuń",
+    confirm_delete_completed: "Usunąć wszystkie ukończone zadania ({0})?",
+    confirm_delete_completed_recurring: "Usunąć wszystkie ukończone zadania ({0})? Ukończone zadania cykliczne pozostaną i otworzą się ponownie przy następnym wystąpieniu.",
+    delete_completed_failed: "Nie udało się usunąć ukończonych zadań",
     delete_sub: "Usuń",
     ed_default_filter: "Domyślny filtr",
     ed_list: "Lista",
@@ -1183,6 +1209,8 @@ var ui_translations_default = {
     ed_show_person: "Osoby",
     ed_auto_delete: "Natychmiast usuń ukończone",
     ed_compact: "Kompaktowy",
+    ed_hide_empty_sections: "Ukryj puste sekcje",
+    ed_hide_empty_sections_hint: "Tylko widok listy: ukrywa nagłówki sekcji, które obecnie nie mają widocznych zadań. O tym, co jest widoczne, decydują aktywne filtry, takie jak „Otwarte” lub „Ukończone”.",
     ed_show_tags: "Tagi",
     ed_confirm_complete: "Potwierdź przed ukończeniem",
     ed_tap_to_complete: "Dotknij wiersz, aby ukończyć",
@@ -1511,6 +1539,11 @@ var ui_translations_default = {
     assigned_to: "Tilldelade personer",
     nobody: "– Ingen –",
     delete_task: "Ta bort uppgift",
+    delete_completed: "Ta bort slutförda uppgifter",
+    delete_completed_ok: "Ta bort",
+    confirm_delete_completed: "Ta bort alla {0} slutförda uppgifter?",
+    confirm_delete_completed_recurring: "Ta bort alla {0} slutförda uppgifter? Slutförda återkommande uppgifter ligger kvar och öppnas igen vid nästa förekomst.",
+    delete_completed_failed: "Det gick inte att ta bort slutförda uppgifter",
     delete_sub: "Ta bort",
     ed_default_filter: "Standardfilter",
     ed_list: "Lista",
@@ -1526,6 +1559,8 @@ var ui_translations_default = {
     ed_show_person: "Personer",
     ed_auto_delete: "Ta bort slutförda omedelbart",
     ed_compact: "Kompakt",
+    ed_hide_empty_sections: "Dölj tomma avsnitt",
+    ed_hide_empty_sections_hint: "Endast listvy: döljer avsnittsrubriker som för närvarande inte har några synliga uppgifter. Aktiva filter som ”Öppna” eller ”Klara” avgör vad som räknas som synligt.",
     ed_show_tags: "Taggar",
     ed_confirm_complete: "Bekräfta innan slutförande",
     ed_tap_to_complete: "Tryck på raden för att slutföra",
@@ -1854,6 +1889,11 @@ var ui_translations_default = {
     assigned_to: "Personnes assignées",
     nobody: "– Personne –",
     delete_task: "Supprimer la tâche",
+    delete_completed: "Supprimer les tâches terminées",
+    delete_completed_ok: "Supprimer",
+    confirm_delete_completed: "Supprimer toutes les {0} tâches terminées ?",
+    confirm_delete_completed_recurring: "Supprimer toutes les {0} tâches terminées ? Les tâches récurrentes terminées restent et se rouvriront à leur prochaine échéance.",
+    delete_completed_failed: "Impossible de supprimer les tâches terminées",
     delete_sub: "Supprimer",
     ed_default_filter: "Filtre par défaut",
     ed_list: "Liste",
@@ -1869,6 +1909,8 @@ var ui_translations_default = {
     ed_show_person: "Personnes",
     ed_auto_delete: "Supprimer les terminées immédiatement",
     ed_compact: "Compact",
+    ed_hide_empty_sections: "Masquer les sections vides",
+    ed_hide_empty_sections_hint: "Vue liste uniquement : masque les en-têtes de section qui n'ont actuellement aucune tâche visible. Les filtres actifs comme « Ouvertes » ou « Terminées » déterminent ce qui est considéré comme visible.",
     ed_show_tags: "Étiquettes",
     ed_confirm_complete: "Confirmer avant de terminer",
     ed_tap_to_complete: "Toucher la ligne pour terminer",
@@ -2197,6 +2239,11 @@ var ui_translations_default = {
     assigned_to: "Pessoas atribuídas",
     nobody: "– Ninguém –",
     delete_task: "Excluir tarefa",
+    delete_completed: "Excluir tarefas concluídas",
+    delete_completed_ok: "Excluir",
+    confirm_delete_completed: "Excluir todas as {0} tarefas concluídas?",
+    confirm_delete_completed_recurring: "Excluir todas as {0} tarefas concluídas? Tarefas recorrentes concluídas permanecem e serão reabertas na próxima ocorrência.",
+    delete_completed_failed: "Não foi possível excluir as tarefas concluídas",
     delete_sub: "Excluir",
     ed_default_filter: "Filtro padrão",
     ed_list: "Lista",
@@ -2212,6 +2259,8 @@ var ui_translations_default = {
     ed_show_person: "Pessoas",
     ed_auto_delete: "Excluir concluídas imediatamente",
     ed_compact: "Compacto",
+    ed_hide_empty_sections: "Ocultar seções vazias",
+    ed_hide_empty_sections_hint: "Somente na exibição em lista: oculta os cabeçalhos de seção que atualmente não têm tarefas visíveis. Os filtros ativos, como “Abertas” ou “Concluídas”, determinam o que conta como visível.",
     ed_show_tags: "Etiquetas",
     ed_confirm_complete: "Confirmar antes de concluir",
     ed_tap_to_complete: "Toque na linha para concluir",
@@ -2540,6 +2589,11 @@ var ui_translations_default = {
     assigned_to: "Pessoas atribuídas",
     nobody: "– Ninguém –",
     delete_task: "Excluir tarefa",
+    delete_completed: "Excluir tarefas concluídas",
+    delete_completed_ok: "Excluir",
+    confirm_delete_completed: "Excluir todas as {0} tarefas concluídas?",
+    confirm_delete_completed_recurring: "Excluir todas as {0} tarefas concluídas? Tarefas recorrentes concluídas permanecem e serão reabertas na próxima ocorrência.",
+    delete_completed_failed: "Não foi possível excluir as tarefas concluídas",
     delete_sub: "Excluir",
     ed_default_filter: "Filtro padrão",
     ed_list: "Lista",
@@ -2555,6 +2609,8 @@ var ui_translations_default = {
     ed_show_person: "Responsáveis",
     ed_auto_delete: "Excluir concluídas imediatamente",
     ed_compact: "Compacto",
+    ed_hide_empty_sections: "Ocultar seções vazias",
+    ed_hide_empty_sections_hint: "Somente na exibição em lista: oculta os cabeçalhos de seção que atualmente não têm tarefas visíveis. Os filtros ativos, como “Abertas” ou “Concluídas”, determinam o que conta como visível.",
     ed_show_tags: "Etiquetas",
     ed_confirm_complete: "Confirmar antes de concluir",
     ed_tap_to_complete: "Toque na linha para concluir",
@@ -2883,6 +2939,11 @@ var ui_translations_default = {
     assigned_to: "Personas asignadas",
     nobody: "– Nadie –",
     delete_task: "Eliminar tarea",
+    delete_completed: "Eliminar tareas completadas",
+    delete_completed_ok: "Eliminar",
+    confirm_delete_completed: "¿Eliminar las {0} tareas completadas?",
+    confirm_delete_completed_recurring: "¿Eliminar las {0} tareas completadas? Las tareas recurrentes completadas se mantienen y se reabrirán en su próxima aparición.",
+    delete_completed_failed: "No se pudieron eliminar las tareas completadas",
     delete_sub: "Eliminar",
     ed_default_filter: "Filtro predeterminado",
     ed_list: "Lista",
@@ -2898,6 +2959,8 @@ var ui_translations_default = {
     ed_show_person: "Personas",
     ed_auto_delete: "Eliminar completadas inmediatamente",
     ed_compact: "Compacto",
+    ed_hide_empty_sections: "Ocultar secciones vacías",
+    ed_hide_empty_sections_hint: "Solo en la vista de lista: oculta los encabezados de sección que actualmente no tienen tareas visibles. Los filtros activos como «Abiertas» o «Completadas» determinan qué cuenta como visible.",
     ed_show_tags: "Etiquetas",
     ed_confirm_complete: "Confirmar antes de completar",
     ed_tap_to_complete: "Toca la fila para completar",
@@ -3226,6 +3289,11 @@ var ui_translations_default = {
     assigned_to: "Назначенные люди",
     nobody: "– Никто –",
     delete_task: "Удалить задачу",
+    delete_completed: "Удалить выполненные задачи",
+    delete_completed_ok: "Удалить",
+    confirm_delete_completed: "Удалить все выполненные задачи ({0})?",
+    confirm_delete_completed_recurring: "Удалить все выполненные задачи ({0})? Выполненные повторяющиеся задачи останутся и откроются снова в следующий срок.",
+    delete_completed_failed: "Не удалось удалить выполненные задачи",
     delete_sub: "Удалить",
     ed_default_filter: "Фильтр по умолчанию",
     ed_list: "Список",
@@ -3241,6 +3309,8 @@ var ui_translations_default = {
     ed_show_person: "Исполнители",
     ed_auto_delete: "Сразу удалять выполненные",
     ed_compact: "Компактный",
+    ed_hide_empty_sections: "Скрыть пустые разделы",
+    ed_hide_empty_sections_hint: "Только в виде списка: скрывает заголовки разделов, в которых сейчас нет видимых задач. Активные фильтры, такие как «Открытые» или «Выполненные», определяют, что считается видимым.",
     ed_show_tags: "Теги",
     ed_confirm_complete: "Подтверждать перед завершением",
     ed_tap_to_complete: "Нажатие на строку завершает",
@@ -3569,6 +3639,11 @@ var ui_translations_default = {
     assigned_to: "Přiřazené osoby",
     nobody: "– Nikdo –",
     delete_task: "Smazat úkol",
+    delete_completed: "Smazat dokončené úkoly",
+    delete_completed_ok: "Smazat",
+    confirm_delete_completed: "Smazat všech {0} dokončených úkolů?",
+    confirm_delete_completed_recurring: "Smazat všech {0} dokončených úkolů? Dokončené opakující se úkoly zůstanou a znovu se otevřou při dalším výskytu.",
+    delete_completed_failed: "Dokončené úkoly se nepodařilo smazat",
     delete_sub: "Smazat",
     ed_default_filter: "Výchozí filtr",
     ed_list: "Seznam",
@@ -3584,6 +3659,8 @@ var ui_translations_default = {
     ed_show_person: "Osoby",
     ed_auto_delete: "Okamžitě smazat dokončené",
     ed_compact: "Kompaktní",
+    ed_hide_empty_sections: "Skrýt prázdné sekce",
+    ed_hide_empty_sections_hint: "Pouze zobrazení seznamu: skryje nadpisy sekcí, které momentálně nemají žádné viditelné úkoly. O tom, co je viditelné, rozhodují aktivní filtry jako „Otevřené“ nebo „Dokončené“.",
     ed_show_tags: "Štítky",
     ed_confirm_complete: "Potvrdit před dokončením",
     ed_tap_to_complete: "Klepnutím na řádek dokončit",
@@ -3912,6 +3989,11 @@ var ui_translations_default = {
     assigned_to: "Tildelte personer",
     nobody: "– Ingen –",
     delete_task: "Slet opgave",
+    delete_completed: "Slet færdige opgaver",
+    delete_completed_ok: "Slet",
+    confirm_delete_completed: "Slet alle {0} færdige opgaver?",
+    confirm_delete_completed_recurring: "Slet alle {0} færdige opgaver? Færdige tilbagevendende opgaver bliver liggende og åbner igen ved næste forekomst.",
+    delete_completed_failed: "Kunne ikke slette færdige opgaver",
     delete_sub: "Slet",
     ed_default_filter: "Standardfilter",
     ed_list: "Liste",
@@ -3927,6 +4009,8 @@ var ui_translations_default = {
     ed_show_person: "Personer",
     ed_auto_delete: "Slet færdige øjeblikkeligt",
     ed_compact: "Kompakt",
+    ed_hide_empty_sections: "Skjul tomme afsnit",
+    ed_hide_empty_sections_hint: "Kun listevisning: skjuler afsnitsoverskrifter, der i øjeblikket ikke har nogen synlige opgaver. Aktive filtre som ”Åbne” eller ”Færdige” afgør, hvad der tæller som synligt.",
     ed_show_tags: "Tags",
     ed_confirm_complete: "Bekræft før fuldførelse",
     ed_tap_to_complete: "Tryk på rækken for at fuldføre",
@@ -4255,6 +4339,11 @@ var ui_translations_default = {
     assigned_to: "Tildelte personer",
     nobody: "– Ingen –",
     delete_task: "Slett oppgave",
+    delete_completed: "Slett ferdige oppgaver",
+    delete_completed_ok: "Slett",
+    confirm_delete_completed: "Slette alle {0} ferdige oppgaver?",
+    confirm_delete_completed_recurring: "Slette alle {0} ferdige oppgaver? Ferdige gjentakende oppgaver blir liggende og åpnes igjen ved neste forekomst.",
+    delete_completed_failed: "Kunne ikke slette ferdige oppgaver",
     delete_sub: "Slett",
     ed_default_filter: "Standardfilter",
     ed_list: "Liste",
@@ -4270,6 +4359,8 @@ var ui_translations_default = {
     ed_show_person: "Personer",
     ed_auto_delete: "Slett ferdige umiddelbart",
     ed_compact: "Kompakt",
+    ed_hide_empty_sections: "Skjul tomme seksjoner",
+    ed_hide_empty_sections_hint: "Kun listevisning: skjuler seksjonsoverskrifter som for øyeblikket ikke har noen synlige oppgaver. Aktive filtre som «Åpne» eller «Ferdige» avgjør hva som regnes som synlig.",
     ed_show_tags: "Tagger",
     ed_confirm_complete: "Bekreft før fullføring",
     ed_tap_to_complete: "Trykk på raden for å fullføre",
@@ -4598,6 +4689,11 @@ var ui_translations_default = {
     assigned_to: "Määritetyt henkilöt",
     nobody: "– Ei ketään –",
     delete_task: "Poista tehtävä",
+    delete_completed: "Poista valmiit tehtävät",
+    delete_completed_ok: "Poista",
+    confirm_delete_completed: "Poistetaanko kaikki {0} valmista tehtävää?",
+    confirm_delete_completed_recurring: "Poistetaanko kaikki {0} valmista tehtävää? Valmiit toistuvat tehtävät jäävät ja avautuvat uudelleen seuraavalla kerralla.",
+    delete_completed_failed: "Valmiiden tehtävien poistaminen epäonnistui",
     delete_sub: "Poista",
     ed_default_filter: "Oletussuodatin",
     ed_list: "Lista",
@@ -4613,6 +4709,8 @@ var ui_translations_default = {
     ed_show_person: "Henkilöt",
     ed_auto_delete: "Poista valmiit välittömästi",
     ed_compact: "Kompakti",
+    ed_hide_empty_sections: "Piilota tyhjät osiot",
+    ed_hide_empty_sections_hint: "Vain listanäkymä: piilottaa osioiden otsikot, joissa ei tällä hetkellä ole näkyviä tehtäviä. Aktiiviset suodattimet, kuten ”Avoimet” tai ”Valmiit”, määräävät, mikä lasketaan näkyväksi.",
     ed_show_tags: "Tunnisteet",
     ed_confirm_complete: "Vahvista ennen valmiiksi merkitsemistä",
     ed_tap_to_complete: "Merkitse valmiiksi napauttamalla riviä",
@@ -4941,6 +5039,11 @@ var ui_translations_default = {
     assigned_to: "Hozzárendelt személyek",
     nobody: "– Senki –",
     delete_task: "Feladat törlése",
+    delete_completed: "Befejezett feladatok törlése",
+    delete_completed_ok: "Törlés",
+    confirm_delete_completed: "Törli mind a(z) {0} befejezett feladatot?",
+    confirm_delete_completed_recurring: "Törli mind a(z) {0} befejezett feladatot? A befejezett ismétlődő feladatok megmaradnak, és a következő előforduláskor újra megnyílnak.",
+    delete_completed_failed: "Nem sikerült törölni a befejezett feladatokat",
     delete_sub: "Törlés",
     ed_default_filter: "Alapértelmezett szűrő",
     ed_list: "Lista",
@@ -4956,6 +5059,8 @@ var ui_translations_default = {
     ed_show_person: "Személyek",
     ed_auto_delete: "Kész feladatok azonnali törlése",
     ed_compact: "Kompakt",
+    ed_hide_empty_sections: "Üres szakaszok elrejtése",
+    ed_hide_empty_sections_hint: "Csak listanézet: elrejti azoknak a szakaszoknak a címsorait, amelyekben jelenleg nincs látható feladat. Az aktív szűrők, például a „Nyitott” vagy a „Kész”, döntik el, mi számít láthatónak.",
     ed_show_tags: "Címkék",
     ed_confirm_complete: "Megerősítés befejezés előtt",
     ed_tap_to_complete: "Koppintás a sorra befejezi",
@@ -5251,6 +5356,11 @@ var ui_translations_default = {
     assigned_to: "Zugewiesene Personen",
     nobody: "– Niemand –",
     delete_task: "Aufgabe löschen",
+    delete_completed: "Erledigte Aufgaben löschen",
+    delete_completed_ok: "Löschen",
+    confirm_delete_completed: "Alle {0} erledigten Aufgaben löschen?",
+    confirm_delete_completed_recurring: "Alle {0} erledigten Aufgaben löschen? Erledigte wiederkehrende Aufgaben bleiben erhalten und öffnen sich zum nächsten Termin erneut.",
+    delete_completed_failed: "Erledigte Aufgaben konnten nicht gelöscht werden",
     duplicate_task: "Duplizieren",
     move_task: "Verschieben",
     move_task_msg: "„{0}“ verschieben nach:",
@@ -5297,6 +5407,8 @@ var ui_translations_default = {
     confirm_complete_msg: "„{0}“ als erledigt markieren?",
     confirm_complete_ok: "Erledigen",
     ed_compact: "Kompakt",
+    ed_hide_empty_sections: "Leere Bereiche ausblenden",
+    ed_hide_empty_sections_hint: "Nur Listenansicht: Blendet Bereichsüberschriften aus, die aktuell keine sichtbaren Aufgaben enthalten. Maßgeblich sind aktive Filter wie „Offen“ oder „Erledigt“.",
     ed_show_tags: "Tags",
     ed_hint: "Neue Listen können unter Einstellungen → Integrationen → Home Tasks erstellt werden.",
     tags: "Tags",
@@ -6638,7 +6750,7 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
     const draft = this._columns[colIdx]?.draft;
     return draft && taskId === draft.id ? draft : null;
   }
-  async _deleteTaskCmd(colIdx, taskId) {
+  async _deleteTaskCmd(colIdx, taskId, { rethrow = false } = {}) {
     if (this._isExternalCol(colIdx)) {
       try {
         await this._hass.callService("todo", "remove_item", {
@@ -6646,6 +6758,7 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
         }, { entity_id: this._colEntityId(colIdx) });
       } catch (err) {
         console.warn("Failed to delete external task:", err);
+        if (rethrow) throw err;
         return;
       }
       await this._callWs("home_tasks/delete_external_overlay", {
@@ -6656,7 +6769,7 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
       await this._callWs("home_tasks/delete_task", {
         list_id: this._colListId(colIdx),
         task_id: taskId
-      });
+      }, { rethrow });
     }
   }
   _showError(message) {
@@ -11268,6 +11381,18 @@ var TasksCardBase = class _TasksCardBase extends HTMLElement {
         --mdc-icon-size: 16px; color: inherit;
         transition: transform 0.2s; flex-shrink: 0; opacity: 0.7;
       }
+      .done-delete-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: none; border: none; padding: 4px; margin: 0; border-radius: 4px;
+        color: var(--todo-secondary-text); cursor: pointer; flex-shrink: 0; opacity: 0.75; font: inherit;
+      }
+      .done-delete-btn ha-icon { --mdc-icon-size: 18px; color: inherit; flex-shrink: 0; }
+      .section-header .done-delete-btn { padding: 2px; color: inherit; }
+      .section-header .done-delete-btn ha-icon { --mdc-icon-size: 16px; }
+      .done-delete-btn:hover {
+        color: var(--todo-error); opacity: 1; background: rgba(244, 67, 54, 0.12);
+      }
+      .done-delete-btn:disabled { opacity: 0.4; cursor: default; }
       .section-header.collapsed .section-caret { transform: rotate(-90deg); }
       .section-body { display: flex; flex-direction: column; gap: 6px; }
       .section-body.collapsed,
@@ -12804,7 +12929,17 @@ var HomeTasksCard = class extends TasksCardBase {
     const personChips = this._personMode(colIdx, "filter") === "off" ? null : this._buildColumnPersonChips(col, cs, colIdx);
     const sortInTagRow = hideFilters && tagChips !== null && sortBtnWrapper !== null;
     const sortInPersonRow = hideFilters && tagChips === null && personChips !== null && sortBtnWrapper !== null;
-    const filters = this._buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx);
+    const sections = cs.sections || [];
+    const doneFilterFlat = cs.filter === "done" && (sections.length === 0 || col.hide_empty_sections === true);
+    const doneFilterDelete = col.view_mode !== "tiles" && doneFilterFlat && filteredTasks.some((t) => t.completed && !this._isRecurringTask(t));
+    const filters = this._buildColumnFilterRow(
+      hideFilters,
+      sortBtnWrapper,
+      sortInTagRow,
+      sortInPersonRow,
+      colIdx,
+      doneFilterDelete
+    );
     const tagChipsEl = tagChips && sortInTagRow ? this._el("div", { className: "tag-chips-row" }, [tagChips, sortBtnWrapper]) : tagChips;
     const personChipsEl = personChips && sortInPersonRow ? this._el("div", { className: "person-chips-row" }, [personChips, sortBtnWrapper]) : personChips;
     const isTiles = col.view_mode === "tiles";
@@ -13421,7 +13556,7 @@ var HomeTasksCard = class extends TasksCardBase {
     });
     return chip;
   }
-  _buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx) {
+  _buildColumnFilterRow(hideFilters, sortBtnWrapper, sortInTagRow, sortInPersonRow, colIdx, showDoneDelete = false) {
     const col = this._config.columns[colIdx];
     const autoDelete = col.auto_delete_completed === true;
     const dueSoonEnabled = col.show_due_soon_filter === true;
@@ -13431,6 +13566,10 @@ var HomeTasksCard = class extends TasksCardBase {
       if (sortBtnWrapper && !sortInTagRow && !sortInPersonRow) {
         children.push(this._el("div", { className: "filter-spacer" }));
         children.push(sortBtnWrapper);
+      }
+      if (showDoneDelete) {
+        if (children.length === 0) children.push(this._el("div", { className: "filter-spacer" }));
+        children.push(this._buildDoneDeleteButton(colIdx));
       }
     } else {
       if (autoDelete) {
@@ -13450,6 +13589,7 @@ var HomeTasksCard = class extends TasksCardBase {
       }
       children.push(this._el("div", { className: "filter-spacer" }));
       if (sortBtnWrapper) children.push(sortBtnWrapper);
+      if (showDoneDelete) children.push(this._buildDoneDeleteButton(colIdx));
     }
     return children.length > 0 ? this._el("div", { className: "filters" }, children) : null;
   }
@@ -13482,24 +13622,22 @@ var HomeTasksCard = class extends TasksCardBase {
       return this._buildTaskSearchResults(activeQuery, colIdx);
     }
     const sections = (cs.sections || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const doneFilterFlat = cs.filter === "done" && (sections.length === 0 || col.hide_empty_sections === true);
     const taskListChildren = [];
     if (filteredTasks.length === 0) {
       taskListChildren.push(
         this._el("div", { className: "empty-state", textContent: this._t("empty") })
       );
+    } else if (doneFilterFlat) {
+      for (const task of filteredTasks) taskListChildren.push(this._buildTask(task, colIdx));
     } else if (sections.length === 0) {
       const openTasks = filteredTasks.filter((t) => !t.completed);
       const doneTasks = filteredTasks.filter((t) => t.completed);
       for (const task of openTasks) taskListChildren.push(this._buildTask(task, colIdx));
-      if (doneTasks.length > 0 && openTasks.length > 0) {
-        taskListChildren.push(this._buildDoneHeader(colIdx));
-        for (const task of doneTasks) {
-          if (!this._isSectionCollapsed(colIdx, "__done__")) {
-            taskListChildren.push(this._buildTask(task, colIdx));
-          }
-        }
-      } else {
-        for (const task of doneTasks) taskListChildren.push(this._buildTask(task, colIdx));
+      if (doneTasks.length > 0) {
+        const collapsed = this._isSectionCollapsed(colIdx, "__done__");
+        taskListChildren.push(this._buildDoneHeader(colIdx, { collapsed, count: doneTasks.length, tasks: doneTasks }));
+        taskListChildren.push(this._buildSectionBody("__done__", doneTasks, colIdx, collapsed));
       }
     } else {
       const knownIds = new Set(sections.map((s) => s.id));
@@ -13513,13 +13651,14 @@ var HomeTasksCard = class extends TasksCardBase {
       for (const t of unsorted) taskListChildren.push(this._buildTask(t, colIdx));
       for (const section of sections) {
         const tasksIn = bySection.get(section.id) || [];
+        if (col.hide_empty_sections === true && tasksIn.length === 0) continue;
         const collapsed = this._isSectionCollapsed(colIdx, section.id);
         taskListChildren.push(this._buildSectionHeader(section, colIdx, { collapsed, count: tasksIn.length }));
         taskListChildren.push(this._buildSectionBody(section.id, tasksIn, colIdx, collapsed));
       }
       if (doneTasks.length > 0) {
         const collapsed = this._isSectionCollapsed(colIdx, "__done__");
-        taskListChildren.push(this._buildDoneHeader(colIdx, { collapsed, count: doneTasks.length }));
+        taskListChildren.push(this._buildDoneHeader(colIdx, { collapsed, count: doneTasks.length, tasks: doneTasks }));
         taskListChildren.push(this._buildSectionBody("__done__", doneTasks, colIdx, collapsed));
       }
     }
@@ -13700,7 +13839,7 @@ var HomeTasksCard = class extends TasksCardBase {
     });
   }
   _buildSectionHeader(section, colIdx, opts = {}) {
-    const { collapsed = false, count = 0, isDone = false } = opts;
+    const { collapsed = false, count = 0, isDone = false, deletableCount = 0 } = opts;
     let className = "section-header";
     if (collapsed) className += " collapsed";
     if (isDone) className += " done-header";
@@ -13715,6 +13854,9 @@ var HomeTasksCard = class extends TasksCardBase {
     header.appendChild(name);
     if (count > 0) {
       header.appendChild(this._el("span", { className: "sub-badge", textContent: String(count) }));
+    }
+    if (isDone && deletableCount > 0) {
+      header.appendChild(this._buildDoneDeleteButton(colIdx));
     }
     const caret = document.createElement("ha-icon");
     caret.setAttribute("icon", "mdi:chevron-down");
@@ -13789,11 +13931,97 @@ var HomeTasksCard = class extends TasksCardBase {
     });
   }
   _buildDoneHeader(colIdx, opts = {}) {
+    const tasks = opts.tasks || [];
+    const deletableCount = tasks.filter((t) => !this._isRecurringTask(t)).length;
     return this._buildSectionHeader(
       { id: "__done__", name: this._t("done_section_header"), icon: "mdi:check-circle-outline" },
       colIdx,
-      { ...opts, isDone: true }
+      { ...opts, isDone: true, deletableCount }
     );
+  }
+  _isRecurringTask(task) {
+    return !!(task && task.recurrence_enabled && task.recurrence_unit);
+  }
+  _buildDoneDeleteButton(colIdx) {
+    const btn = this._el("button", {
+      className: "done-delete-btn",
+      type: "button",
+      title: this._t("delete_completed"),
+      "aria-label": this._t("delete_completed")
+    });
+    const icon = document.createElement("ha-icon");
+    icon.setAttribute("icon", "mdi:delete-outline");
+    btn.appendChild(icon);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this._deleteCompletedTasks(colIdx);
+    });
+    return btn;
+  }
+  // Deletes the non-recurring tasks currently visible under the Done header.
+  // Completed recurring tasks stay: they are only waiting to reopen. A
+  // confirmation names the count and calls out recurring tasks that remain.
+  async _deleteCompletedTasks(colIdx) {
+    const pending = this._deletingCompleted || (this._deletingCompleted = /* @__PURE__ */ new Set());
+    if (pending.has(colIdx)) return;
+    const doneTasks = this._filteredTasks(colIdx).filter((t) => t.completed);
+    const deletable = doneTasks.filter((t) => !this._isRecurringTask(t));
+    if (deletable.length === 0) return;
+    const hasRecurring = doneTasks.length > deletable.length;
+    pending.add(colIdx);
+    let ok = false;
+    try {
+      ok = await this._confirmDialog(
+        this._t(
+          hasRecurring ? "confirm_delete_completed_recurring" : "confirm_delete_completed",
+          String(deletable.length)
+        ),
+        this._t("delete_completed_ok")
+      );
+      if (!ok) return;
+    } finally {
+      if (!ok) pending.delete(colIdx);
+    }
+    try {
+      const cs = this._columns[colIdx];
+      const ids = deletable.map((t) => String(t.id));
+      const idSet = new Set(ids);
+      const before = this._captureListFlip(colIdx);
+      for (const id of ids) before.delete(id);
+      cs.tasks = cs.tasks.filter((t) => !idSet.has(String(t.id)));
+      for (const id of ids) {
+        const stateKey = this._taskStateKey(id, colIdx);
+        this._expandedTasks.delete(stateKey);
+        if (this._editingTaskId === stateKey) this._editingTaskId = null;
+        this._taskGoneLocally(id, colIdx);
+      }
+      this._render();
+      this._applyFlip(before, colIdx, 0.22);
+      let failed = false;
+      if (this._isExternalCol(colIdx)) {
+        for (const id of ids) {
+          try {
+            await this._deleteTaskCmd(colIdx, id, { rethrow: true });
+          } catch (err) {
+            failed = true;
+          }
+        }
+      } else {
+        try {
+          await this._callWs("home_tasks/delete_completed_tasks", {
+            list_id: this._colListId(colIdx),
+            task_ids: ids
+          }, { rethrow: true });
+        } catch (err) {
+          if (!this._isWsTimeout(err)) failed = true;
+        }
+      }
+      this._afterDeleteSent();
+      if (failed) this._showError(this._t("delete_completed_failed"));
+      await this._loadAllTasks();
+    } finally {
+      pending.delete(colIdx);
+    }
   }
   _buildTask(task, colIdx) {
     const cs = this._columns[colIdx];
@@ -16265,8 +16493,14 @@ var HomeTasksCardEditor = class extends EditorBase {
           (val) => updateCol({ list_columns: val === "1" ? void 0 : parseInt(val, 10) })
         ),
         this._el("div", { className: "toggle-grid" }, [
-          makeToggle("compact", "ed_compact", "compact", false)
+          makeToggle("compact", "ed_compact", "compact", false),
+          ...col.view_mode !== "tiles" ? [(() => {
+            const toggle = makeToggle("hide-empty-sections", "ed_hide_empty_sections", "hide_empty_sections", false);
+            toggle.style.gridColumn = "1 / -1";
+            return toggle;
+          })()] : []
         ]),
+        ...col.view_mode !== "tiles" ? [this._el("div", { className: "hint", textContent: this._t("ed_hide_empty_sections_hint") })] : [],
         this._el("div", { className: "field" }, [(() => {
           const curMh = Number(col.max_height);
           const mhInput = this._el("input", { type: "number", value: Number.isFinite(curMh) && curMh > 0 ? Math.round(curMh) : "" });

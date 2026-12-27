@@ -111,6 +111,7 @@ Already using **Todoist, Google Tasks, Nextcloud, Bring** or another to-do app? 
 - **Pictures and AI** — a picture per task from your media, or drawn by AI from its title and reused for every task with that title ([setup](https://github.com/L3t4l3s/home-tasks#task-pictures-and-ai-generation))
 - **Linked to-do lists** — Todoist, Google Tasks, Nextcloud/CalDAV, Bring and more in the same card, with every Home Tasks feature ([providers](https://github.com/L3t4l3s/home-tasks#linked-lists))
 - **Duplicate, move, auto-delete completed** — per task or per list
+- **Clear completed** — the trash icon in the **Done** header deletes the completed one-off tasks currently shown; when the **Done** filter shows the completed rows without a Done header (no sections, or empty sections hidden), the trash moves to the right end of the filter row instead. Completed recurring tasks stay for their next occurrence
 - **Compact mode**, smooth animations, and a **visual editor** for all of it
 
 **Day plan card** — what you do when, across your lists ([day plans](https://github.com/L3t4l3s/home-tasks#day-plans), [card](https://github.com/L3t4l3s/home-tasks#day-plan-card)):
@@ -404,6 +405,7 @@ Each entry in `columns` of the list card accepts the following options.
 | `five_priorities` | `false` | Offer two more priority levels, 4 (urgent) and 5 (critical), next to low/medium/high (1-3). Existing tasks keep their level; the services and the WebSocket API always accept 1-5. Todoist-linked lists map 4 and 5 to Todoist's top level |
 | `overdue_first` | `false` | Open overdue tasks lead the list — oldest due date first — whatever the sort; completed tasks stay at the bottom. Works within each section. With manual sort, an overdue task stays on top even when dragged; the position you drag it to applies once it's no longer overdue |
 | `compact` | `false` | Compact mode for denser task rows |
+| `hide_empty_sections` | `false` | List view: hides sections that currently have no visible tasks. Active filters and tag/person chips decide what counts as visible. Set in the editor under *Display* → *Card*, right below *Compact* |
 | `auto_delete_completed` | `false` | Automatically delete completed tasks |
 | `confirm_complete` | `false` | Ask for confirmation before marking a task as completed (guards against accidental taps on touch devices) |
 | `tap_to_complete` | `false` | List view: tapping anywhere on a task row completes it (or reopens a done one), like a tile; the chevron on the right opens the details, where the title is edited. Works together with `confirm_complete`. Tiles always behave this way |
