@@ -1307,6 +1307,35 @@ class HomeTasksStore:
             self.on_task_deleted(task_id)
         await self._async_save()
 
+    async def async_delete_completed_tasks(self, task_ids: list[str]) -> list[str]:
+        """Delete the given completed one-off tasks, leaving recurring ones.
+
+        Only tasks in *task_ids* that are completed and not recurring are
+        removed: a completed recurring task is waiting for its next
+        occurrence and stays, as with Home Assistant's clear-completed.
+        Returns the ids actually deleted.
+        """
+        wanted = set(task_ids)
+        deleted: list[str] = []
+        kept: list[dict] = []
+        for task in self._data["tasks"]:
+            if (
+                task["id"] in wanted
+                and task.get("completed")
+                and not (task.get("recurrence_enabled") and task.get("recurrence_unit"))
+            ):
+                deleted.append(task["id"])
+            else:
+                kept.append(task)
+        if not deleted:
+            return []
+        self._data["tasks"] = kept
+        for task_id in deleted:
+            if self.on_task_deleted:
+                self.on_task_deleted(task_id)
+        await self._async_save()
+        return deleted
+
     async def async_reorder_tasks(self, task_ids: list[str]) -> None:
         """Reorder tasks."""
         if len(task_ids) > len(self._data["tasks"]):

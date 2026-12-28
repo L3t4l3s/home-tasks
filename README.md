@@ -111,6 +111,7 @@ Already using **Todoist, Google Tasks, Nextcloud, Bring** or another to-do app? 
 - **Pictures and AI** — a picture per task from your media, or drawn by AI from its title and reused for every task with that title ([setup](https://github.com/L3t4l3s/home-tasks#task-pictures-and-ai-generation))
 - **Linked to-do lists** — Todoist, Google Tasks, Nextcloud/CalDAV, Bring and more in the same card, with every Home Tasks feature ([providers](https://github.com/L3t4l3s/home-tasks#linked-lists))
 - **Duplicate, move, auto-delete completed** — per task or per list
+- **Clear completed** — the trash icon in the **Done** header deletes the completed one-off tasks currently shown; when the **Done** filter shows the completed rows without a Done header (no sections), the trash moves to the right end of the filter row instead. Completed recurring tasks stay for their next occurrence
 - **Compact mode**, smooth animations, and a **visual editor** for all of it
 
 **Day plan card** — what you do when, across your lists ([day plans](https://github.com/L3t4l3s/home-tasks#day-plans), [card](https://github.com/L3t4l3s/home-tasks#day-plan-card)):
