@@ -3143,6 +3143,15 @@ async def _async_setup_native_entry(hass: HomeAssistant, entry: ConfigEntry) -> 
     store.on_task_completed = lambda task, **who: _on_task_completed(hass, entry.entry_id, task, **who)
     store.on_task_created = lambda task: _on_task_created(hass, entry.entry_id, task)
     store.on_task_deleted = lambda task_id: _on_task_deleted(hass, task_id)
+
+    async def _delete_old_completed(_now=None) -> None:
+        await store.async_delete_old_completed_tasks()
+
+    # At start, then hourly; does nothing unless the list's settings ask for it.
+    await _delete_old_completed()
+    entry.async_on_unload(async_track_time_interval(
+        hass, _delete_old_completed, timedelta(hours=1), cancel_on_shutdown=True,
+    ))
     store.on_task_restored = lambda task: _rearm_task_timers(hass, entry.entry_id, task)
     store.on_task_assigned = lambda task, prev, prev_all=None: _fire_assignment_event(
         hass, entry.entry_id, task, prev, prev_all

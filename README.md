@@ -111,6 +111,7 @@ Already using **Todoist, Google Tasks, Nextcloud, Bring** or another to-do app? 
 - **Pictures and AI** — a picture per task from your media, or drawn by AI from its title and reused for every task with that title ([setup](https://github.com/L3t4l3s/home-tasks#task-pictures-and-ai-generation))
 - **Linked to-do lists** — Todoist, Google Tasks, Nextcloud/CalDAV, Bring and more in the same card, with every Home Tasks feature ([providers](https://github.com/L3t4l3s/home-tasks#linked-lists))
 - **Duplicate, move, auto-delete completed** — per task or per list
+- **Delete old completed tasks** — off by default. Under *Settings* → *Devices & services* → *Home Tasks* → the list's **Configure** button, switch on *Delete old completed tasks* and choose how many days to keep them (14 by default). Recurring tasks are always kept; deleted tasks cannot be restored. Native lists only
 - **Compact mode**, smooth animations, and a **visual editor** for all of it
 
 **Day plan card** — what you do when, across your lists ([day plans](https://github.com/L3t4l3s/home-tasks#day-plans), [card](https://github.com/L3t4l3s/home-tasks#day-plan-card)):
