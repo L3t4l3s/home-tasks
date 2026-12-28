@@ -5,12 +5,13 @@ STORAGE_VERSION = 1
 
 # --- Security limits ---
 MAX_LISTS = 50
-MAX_TASKS_PER_LIST = 500
+MAX_TASKS_PER_LIST = 500  # default; a list can raise it in its settings
+MAX_TASKS_PER_LIST_LIMIT = 1000  # as far as it can be raised
 MAX_SUB_TASKS_PER_TASK = 50
 MAX_TITLE_LENGTH = 255
 MAX_LIST_NAME_LENGTH = 100
 MAX_NOTES_LENGTH = 5000
-MAX_REORDER_IDS = 500
+MAX_REORDER_IDS = MAX_TASKS_PER_LIST_LIMIT
 MAX_TAGS_PER_TASK = 20
 MAX_ASSIGNEES_PER_TASK = 10
 # In a list's default assignees: whoever creates the task - their person,

@@ -270,7 +270,7 @@ async def test_a_list_has_a_settings_dialog(hass: HomeAssistant, mock_config_ent
     assert result["description_placeholders"]["name"] == "Test List"
     fields = _fields(result)
     assert set(fields) == {
-        "todo_sort", "share_images", "tag_catalog",
+        "todo_sort", "share_images", "tag_catalog", "max_tasks",
         "recurrence_reopen_on_complete", "recurrence_reopen_lead",
     }
     assert fields["todo_sort"].default() == "manual"
