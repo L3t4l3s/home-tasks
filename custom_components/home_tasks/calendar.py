@@ -129,13 +129,16 @@ def _task_to_rrule(task: dict) -> str | None:
 
 def _expand_task_events(
     task: dict, range_start: datetime, range_end: datetime,
-    hass: HomeAssistant | None = None,
+    hass: HomeAssistant | None = None, limit: int | None = None,
 ) -> list[CalendarEvent]:
     """Return the task's calendar event(s) overlapping [range_start, range_end].
 
     Non-recurring tasks (or "hours" recurrence) yield at most one event; a
     recurring task yields one event per occurrence in the range, each carrying
     the rrule string and a per-occurrence recurrence_id.
+
+    ``limit`` stops a recurring series after that many occurrences, for a
+    caller that only needs the next one.
     """
     base = HomeTasksCalendarEntity._task_to_event(task, hass)
     if base is None:
@@ -170,7 +173,13 @@ def _expand_task_events(
         win_end = range_end.replace(tzinfo=None)
     # Pull occurrences slightly before the window so an event that started just
     # before range_start but still runs into it is included.
-    occurrences = rule.between(win_start - duration, win_end, inc=True)
+    if limit is None:
+        occurrences = rule.between(win_start - duration, win_end, inc=True)
+    else:
+        occurrences = [
+            occ for occ in rule.xafter(win_start - duration, count=limit, inc=True)
+            if occ <= win_end
+        ]
 
     events: list[CalendarEvent] = []
     for occ in occurrences:
@@ -240,7 +249,12 @@ class _BaseHomeTasksCalendar(CalendarEntity):
             if not _included_in_state(task):
                 continue
             if _task_to_rrule(task):
-                candidates = _expand_task_events(task, now, horizon, self.hass)
+                # Only the next occurrence matters here, and this runs on
+                # every change to the list. The first one found may end
+                # exactly now, so take two.
+                candidates = _expand_task_events(
+                    task, now, horizon, self.hass, limit=2,
+                )
             else:
                 base = HomeTasksCalendarEntity._task_to_event(task, self.hass)
                 candidates = [base] if base is not None else []

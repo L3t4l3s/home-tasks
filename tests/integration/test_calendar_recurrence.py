@@ -1,15 +1,18 @@
 """Calendar recurrence projection (#27): map our recurrence to RRULE and expand
 occurrences onto the calendar (native + external lists)."""
 from datetime import date, datetime, timedelta, timezone
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.components.calendar import CalendarEvent
 from homeassistant.components.todo import TodoItem, TodoItemStatus
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.home_tasks.calendar import (
     ExternalHomeTasksCalendarEntity,
+    _BaseHomeTasksCalendar,
     _expand_task_events,
     _task_to_rrule,
 )
@@ -212,3 +215,21 @@ async def test_external_calendar_empty_when_entity_missing(hass: HomeAssistant, 
         hass, datetime(2026, 6, 1, tzinfo=timezone.utc), datetime(2026, 7, 1, tzinfo=timezone.utc)
     )
     assert events == []
+
+
+async def test_state_event_does_not_expand_the_whole_series(hass, mock_config_entry, store):
+    """The state only needs the next occurrence: a daily task must not be
+    expanded a year ahead on every change to the list."""
+    await store.async_add_task("Daily", due_date=dt_util.now().date().isoformat())
+    await store.async_update_task(
+        store.tasks[0]["id"],
+        recurrence_enabled=True, recurrence_unit="days", recurrence_value=1,
+    )
+    entity = _BaseHomeTasksCalendar()
+    entity.hass = hass
+    entity._get_tasks = lambda: store.tasks
+    with patch(
+        "custom_components.home_tasks.calendar.CalendarEvent", wraps=CalendarEvent,
+    ) as built:
+        assert entity.event is not None
+    assert built.call_count <= 4
