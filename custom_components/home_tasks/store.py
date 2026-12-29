@@ -6,7 +6,7 @@ import logging
 import re
 import uuid
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 _REOPEN_UNCHANGED = object()  # sentinel for "do not change this field"
 _UNSET = object()  # sentinel for "field not provided" (partial defaults update)
@@ -31,6 +31,7 @@ from .const import (
     MAX_ASSIGNEES_PER_TASK,
     MAX_TAGS_PER_TASK,
     MAX_TASKS_PER_LIST,
+    DEFAULT_DELETE_COMPLETED_DAYS,
     MAX_TITLE_LENGTH,
     RECURRENCE_FIELDS,
     STORAGE_VERSION,
@@ -680,6 +681,8 @@ class HomeTasksStore:
             "prompt_prefix": prefix if isinstance(prefix, str) else None,
             # The order of the list's todo entity (one of TODO_SORT_MODES).
             "todo_sort": s.get("todo_sort") if s.get("todo_sort") in TODO_SORT_MODES else "manual",
+            "delete_completed": s.get("delete_completed", False) is True,
+            "delete_completed_days": int(s.get("delete_completed_days") or DEFAULT_DELETE_COMPLETED_DAYS),
         }
 
     async def async_set_settings(
@@ -689,6 +692,8 @@ class HomeTasksStore:
         ai_task_entity_id: object = _UNSET,
         prompt_prefix: object = _UNSET,
         todo_sort: object = _UNSET,
+        delete_completed: object = _UNSET,
+        delete_completed_days: object = _UNSET,
     ) -> dict:
         """Update per-list settings. Omitted fields keep their value."""
         current = self.get_settings()
@@ -704,12 +709,18 @@ class HomeTasksStore:
             ai_task_entity_id = current["ai_task_entity_id"]
         if prompt_prefix is _UNSET:
             prompt_prefix = current["prompt_prefix"]
+        if delete_completed is _UNSET:
+            delete_completed = current["delete_completed"]
+        if delete_completed_days is _UNSET:
+            delete_completed_days = current["delete_completed_days"]
         self._data["settings"] = {
             "share_images": bool(share_images),
             "auto_generate_images": bool(auto_generate_images),
             "ai_task_entity_id": ai_task_entity_id or None,
             "prompt_prefix": prompt_prefix if isinstance(prompt_prefix, str) else None,
             "todo_sort": todo_sort,
+            "delete_completed": bool(delete_completed),
+            "delete_completed_days": int(delete_completed_days),
         }
         # Same reasoning as async_set_defaults: persist immediately, skip the
         # entity listener fanout - except for the todo entity's order, which
@@ -1306,6 +1317,37 @@ class HomeTasksStore:
         if self.on_task_deleted:
             self.on_task_deleted(task_id)
         await self._async_save()
+
+    async def async_delete_old_completed_tasks(self) -> list[str]:
+        """Delete tasks completed longer ago than the list is set to keep them.
+
+        Off unless the list asks for it. A recurring task stays: it is only
+        waiting for its next occurrence. So does a task with no completion
+        time, since its age is unknown.
+        """
+        settings = self.get_settings()
+        if not settings["delete_completed"]:
+            return []
+        cutoff = datetime.now(timezone.utc) - timedelta(days=settings["delete_completed_days"])
+        old = [
+            task["id"] for task in self._data["tasks"]
+            if task.get("completed")
+            and not task.get("recurrence_enabled")
+            and task.get("completed_at")
+            and datetime.fromisoformat(task["completed_at"]) < cutoff
+        ]
+        if not old:
+            return []
+        gone = set(old)
+        self._data["tasks"] = [t for t in self._data["tasks"] if t["id"] not in gone]
+        for task_id in old:
+            if self.on_task_deleted:
+                self.on_task_deleted(task_id)
+        # One save for all of them: each save rewrites the whole list.
+        await self._async_save()
+        _LOGGER.info("Deleted %s completed task(s) older than %s days",
+                     len(old), settings["delete_completed_days"])
+        return old
 
     async def async_reorder_tasks(self, task_ids: list[str]) -> None:
         """Reorder tasks."""

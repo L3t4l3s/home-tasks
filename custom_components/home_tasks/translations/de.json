@@ -72,14 +72,18 @@
           "share_images": "Bilder mit anderen Listen teilen",
           "tag_catalog": "Feste Tags",
           "recurrence_reopen_on_complete": "Wiederkehrende Aufgaben sofort wieder \u00f6ffnen",
-          "recurrence_reopen_lead": "Fr\u00fcher wieder \u00f6ffnen"
+          "recurrence_reopen_lead": "Fr\u00fcher wieder \u00f6ffnen",
+          "delete_completed": "Alte erledigte Aufgaben löschen",
+          "delete_completed_days": "Erledigte Aufgaben behalten (Tage)"
         },
         "data_description": {
           "todo_sort": "F\u00fcr die To-do-Entit\u00e4t der Liste (To-do-Seite, Handy, Assist). Eintr\u00e4ge lassen sich nur in manueller Reihenfolge verschieben.",
           "share_images": "Aus beh\u00e4lt die Bilder dieser Liste f\u00fcr sich - derselbe Aufgabentitel in einer anderen Liste bekommt ein eigenes Bild.",
           "tag_catalog": "Werden beim Taggen einer Aufgabe dieser Liste immer angeboten.",
           "recurrence_reopen_on_complete": "Eine abgehakte wiederkehrende Aufgabe kommt sofort zur\u00fcck, f\u00e4llig zum n\u00e4chsten Termin.",
-          "recurrence_reopen_lead": "Wird von einer Aufgabe \u00fcbernommen, wenn ihre Wiederholung eingeschaltet wird. Ohne Wirkung, wenn Aufgaben sofort wieder \u00f6ffnen."
+          "recurrence_reopen_lead": "Wird von einer Aufgabe \u00fcbernommen, wenn ihre Wiederholung eingeschaltet wird. Ohne Wirkung, wenn Aufgaben sofort wieder \u00f6ffnen.",
+          "delete_completed": "Wird stündlich geprüft. Wiederkehrende Aufgaben bleiben. Gelöschte Aufgaben können nicht wiederhergestellt werden.",
+          "delete_completed_days": "Gerechnet ab dem Erledigen der Aufgabe."
         }
       }
     },
