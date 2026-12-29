@@ -72,14 +72,16 @@
           "share_images": "Compartilhar imagens com outras listas",
           "tag_catalog": "Tags fixas",
           "recurrence_reopen_on_complete": "Reabrir tarefas recorrentes imediatamente",
-          "recurrence_reopen_lead": "Reabrir antes"
+          "recurrence_reopen_lead": "Reabrir antes",
+          "max_tasks": "Máximo de tarefas"
         },
         "data_description": {
           "todo_sort": "Para a entidade de tarefas da lista (página de tarefas, celular, Assist). Os itens só podem ser movidos na ordem manual.",
           "share_images": "Desligado mantém as imagens desta lista só para ela - o mesmo título de tarefa em outra lista recebe a sua própria imagem.",
           "tag_catalog": "Sempre oferecidas ao marcar uma tarefa desta lista.",
           "recurrence_reopen_on_complete": "Uma tarefa recorrente concluída volta na hora, com vencimento na próxima ocorrência.",
-          "recurrence_reopen_lead": "Assumido por uma tarefa quando a recorrência dela é ativada. Sem efeito quando as tarefas reabrem imediatamente."
+          "recurrence_reopen_lead": "Assumido por uma tarefa quando a recorrência dela é ativada. Sem efeito quando as tarefas reabrem imediatamente.",
+          "max_tasks": "Tarefas abertas e concluídas somadas. Uma lista maior demora mais para salvar."
         }
       }
     },

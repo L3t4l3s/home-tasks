@@ -6,7 +6,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er, selector
 
-from .const import DOMAIN, MAX_LIST_NAME_LENGTH, MAX_LISTS, TODO_SORT_MODES
+from .const import DOMAIN, MAX_LIST_NAME_LENGTH, MAX_LISTS, TODO_SORT_MODES, MAX_TASKS_PER_LIST, MAX_TASKS_PER_LIST_LIMIT
 from .plan import (
     CARRY_OVER_MODES,
     CONF_CARRY_OVER,
@@ -282,6 +282,7 @@ class ListOptionsFlow(config_entries.OptionsFlow):
         lead = int(defaults.get("recurrence_reopen_lead") or 0)
         shown = {
             "todo_sort": settings.get("todo_sort", "manual"),
+            "max_tasks": settings.get("max_tasks"),
             "share_images": settings["share_images"],
             "tag_catalog": list(defaults.get("tag_catalog") or []),
             "recurrence_reopen_on_complete": defaults["recurrence_reopen_on_complete"],
@@ -302,6 +303,13 @@ class ListOptionsFlow(config_entries.OptionsFlow):
                 )
             )
         fields[vol.Required("share_images", default=shown["share_images"])] = selector.BooleanSelector()
+        if native:
+            fields[vol.Required("max_tasks", default=shown["max_tasks"])] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MAX_TASKS_PER_LIST, max=MAX_TASKS_PER_LIST_LIMIT, step=50,
+                    mode=selector.NumberSelectorMode.SLIDER,
+                )
+            )
         # Tags of the list's tasks are offered along, as in the card editor.
         # A suggestion, not a default: a choice emptied by the user may be
         # left out of the answer, and a default would bring the tags back.
@@ -344,6 +352,8 @@ def _validated(native: bool, reopen: bool, user_input: dict, current: dict) -> t
         if user_input["todo_sort"] not in TODO_SORT_MODES:
             raise ValueError(f"todo_sort must be one of {', '.join(TODO_SORT_MODES)}")
         settings["todo_sort"] = user_input["todo_sort"]
+    if native and "max_tasks" in user_input:
+        settings["max_tasks"] = int(user_input["max_tasks"])
     # Left out means emptied: there is no default to fall back on.
     defaults = {"tag_catalog": validate_tag_catalog(list(user_input.get("tag_catalog") or []))}
     if reopen and "recurrence_reopen_on_complete" in user_input:

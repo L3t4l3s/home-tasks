@@ -12,6 +12,7 @@ _REOPEN_UNCHANGED = object()  # sentinel for "do not change this field"
 _UNSET = object()  # sentinel for "field not provided" (partial defaults update)
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.storage import Store
 
 from .const import (
@@ -31,6 +32,7 @@ from .const import (
     MAX_ASSIGNEES_PER_TASK,
     MAX_TAGS_PER_TASK,
     MAX_TASKS_PER_LIST,
+    MAX_TASKS_PER_LIST_LIMIT,
     MAX_TITLE_LENGTH,
     RECURRENCE_FIELDS,
     STORAGE_VERSION,
@@ -525,6 +527,22 @@ def apply_field_validators(kwargs: dict) -> None:
         )
 
 
+class ListFullError(ServiceValidationError, ValueError):
+    """The list holds as many tasks as it may.
+
+    A ValueError for the callers that treat it as bad input, and a
+    ServiceValidationError so an action reports why instead of failing with
+    an internal error.
+    """
+
+
+def _valid_max_tasks(value: object) -> int:
+    """The stored limit, held between the default and the ceiling."""
+    if not isinstance(value, (int, float)):
+        return MAX_TASKS_PER_LIST
+    return int(min(max(value, MAX_TASKS_PER_LIST), MAX_TASKS_PER_LIST_LIMIT))
+
+
 class HomeTasksStore:
     """Manage todo list data for a single list (one per config entry)."""
 
@@ -650,6 +668,11 @@ class HomeTasksStore:
         """Return all tasks sorted by order."""
         return sorted(self._data["tasks"], key=lambda t: t["sort_order"])
 
+    @property
+    def max_tasks(self) -> int:
+        """How many tasks, open and completed, this list may hold."""
+        return self.get_settings()["max_tasks"]
+
     def get_settings(self) -> dict:
         """Per-list policy settings (not task defaults).
 
@@ -680,6 +703,7 @@ class HomeTasksStore:
             "prompt_prefix": prefix if isinstance(prefix, str) else None,
             # The order of the list's todo entity (one of TODO_SORT_MODES).
             "todo_sort": s.get("todo_sort") if s.get("todo_sort") in TODO_SORT_MODES else "manual",
+            "max_tasks": _valid_max_tasks(s.get("max_tasks")),
         }
 
     async def async_set_settings(
@@ -689,6 +713,7 @@ class HomeTasksStore:
         ai_task_entity_id: object = _UNSET,
         prompt_prefix: object = _UNSET,
         todo_sort: object = _UNSET,
+        max_tasks: object = _UNSET,
     ) -> dict:
         """Update per-list settings. Omitted fields keep their value."""
         current = self.get_settings()
@@ -704,12 +729,15 @@ class HomeTasksStore:
             ai_task_entity_id = current["ai_task_entity_id"]
         if prompt_prefix is _UNSET:
             prompt_prefix = current["prompt_prefix"]
+        if max_tasks is _UNSET:
+            max_tasks = current["max_tasks"]
         self._data["settings"] = {
             "share_images": bool(share_images),
             "auto_generate_images": bool(auto_generate_images),
             "ai_task_entity_id": ai_task_entity_id or None,
             "prompt_prefix": prompt_prefix if isinstance(prompt_prefix, str) else None,
             "todo_sort": todo_sort,
+            "max_tasks": _valid_max_tasks(max_tasks),
         }
         # Same reasoning as async_set_defaults: persist immediately, skip the
         # entity listener fanout - except for the todo entity's order, which
@@ -906,8 +934,8 @@ class HomeTasksStore:
         self._validate_update_kwargs(recurrence)
         if len(sub_titles) > MAX_SUB_TASKS_PER_TASK:
             raise ValueError(f"Maximum number of sub-tasks ({MAX_SUB_TASKS_PER_TASK}) reached")
-        if len(self._data["tasks"]) >= MAX_TASKS_PER_LIST:
-            raise ValueError(f"Maximum number of tasks ({MAX_TASKS_PER_LIST}) reached")
+        if len(self._data["tasks"]) >= self.max_tasks:
+            raise ListFullError(f"Maximum number of tasks ({self.max_tasks}) reached")
         max_order = max((t["sort_order"] for t in self._data["tasks"]), default=-1)
         created_entry: dict = {"ts": datetime.now(timezone.utc).isoformat(), "action": "created"}
         if actor:
@@ -1341,8 +1369,8 @@ class HomeTasksStore:
         """
         # A restore puts a task back where it just came from — it can never
         # overfill the list and MUST NOT fail, or the task would be lost.
-        if not restore and len(self._data["tasks"]) >= MAX_TASKS_PER_LIST:
-            raise ValueError(f"Maximum number of tasks ({MAX_TASKS_PER_LIST}) reached")
+        if not restore and len(self._data["tasks"]) >= self.max_tasks:
+            raise ListFullError(f"Maximum number of tasks ({self.max_tasks}) reached")
         max_order = max((t["sort_order"] for t in self._data["tasks"]), default=-1)
         # Section ids are per-list: a moved task must not keep pointing at a
         # section of its source list (phantom grouping in the target).
@@ -1370,8 +1398,8 @@ class HomeTasksStore:
         actor: str | None = None,
     ) -> dict:
         """Create an independent copy of a task, optionally with a different assignee."""
-        if len(self._data["tasks"]) >= MAX_TASKS_PER_LIST:
-            raise ValueError(f"Maximum number of tasks ({MAX_TASKS_PER_LIST}) reached")
+        if len(self._data["tasks"]) >= self.max_tasks:
+            raise ListFullError(f"Maximum number of tasks ({self.max_tasks}) reached")
         source = self.get_task(task_id)
         history_entry: dict = {"ts": datetime.now(timezone.utc).isoformat(), "action": "duplicated_from", "source_id": task_id}
         if actor:
